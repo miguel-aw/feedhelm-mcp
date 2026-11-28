@@ -1,0 +1,68 @@
+"""The per-job uploader of a local-file Reel: re-hash, upload under a random key, HEAD the public URL.
+
+The container's `video_url` is filled in only here, after the HEAD check succeeds, so a Reel is
+never created from a URL nobody proved fetchable. The returned result carries the object key and
+a masked URL; the real URL lives only in the in-memory container parameters.
+"""
+
+import asyncio
+from pathlib import Path
+
+from feedhelm_mcp.config.settings import Settings
+from feedhelm_mcp.publish.bucket import BucketConfig, public_url_for
+from feedhelm_mcp.publish.builder import ContainerParams
+from feedhelm_mcp.publish.deps import Uploader, UploadResult
+from feedhelm_mcp.publish.executor import PublishFailedError
+from feedhelm_mcp.publish.file_ports import FilePorts
+from feedhelm_mcp.publish.jobs import JobRecord
+from feedhelm_mcp.publish.local_file import hash_file
+from feedhelm_mcp.publish.object_store import content_type_for, new_object_key
+from feedhelm_mcp.publish.public_head import head_check
+from feedhelm_mcp.publish.resumable import ResumableUploader
+from feedhelm_mcp.redact.redactor import REDACTED
+
+KEY_FILE_CHANGED = "publish.file_changed"
+
+
+def make_resumable_uploader(*, uploader: ResumableUploader, path: Path, sha256: str, size: int) -> Uploader:
+    """Route B: re-hash the file, then send it to the job's container. No bucket, no public URL."""
+
+    async def upload(job: JobRecord) -> UploadResult:
+        if await asyncio.to_thread(hash_file, path) != sha256:
+            raise PublishFailedError(KEY_FILE_CHANGED)
+        if job.container_id is None:
+            raise PublishFailedError("publish.resumable_upload_failed")
+        await uploader.upload(job.container_id, path, size)
+        return UploadResult(object_key="", public_url_masked="")
+
+    return upload
+
+
+def make_file_uploader(
+    *,
+    ports: FilePorts,
+    config: BucketConfig,
+    settings: Settings,
+    path: Path,
+    sha256: str,
+    size: int,
+    ext: str,
+    is_mov: bool,
+    params: ContainerParams,
+) -> Uploader:
+    async def upload(job: JobRecord) -> UploadResult:
+        store = ports.store_factory(config)
+        if await asyncio.to_thread(hash_file, path) != sha256:
+            raise PublishFailedError(KEY_FILE_CHANGED)
+        key = new_object_key(settings.media_key_prefix, ext)
+        await store.put_file(path, key, content_type_for(is_mov=is_mov))
+        url = public_url_for(config, key)
+        verdict = await head_check(
+            url, size, timeout=settings.public_head_timeout_seconds, transport=ports.head_transport
+        )
+        if not verdict.ok:
+            raise PublishFailedError(verdict.problem_key or "publish.public_url_unreachable")
+        params["video_url"] = url
+        return UploadResult(object_key=key, public_url_masked=f"{REDACTED}/{key}")
+
+    return upload

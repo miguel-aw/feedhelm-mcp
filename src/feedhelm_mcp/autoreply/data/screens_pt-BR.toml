@@ -1,0 +1,46 @@
+# Telas embutidas de "precisa de uma pessoa", portugues do Brasil. Estao sempre ligadas: um comentario
+# que combina nunca recebe resposta automatica, nao importa o que as regras da pessoa digam. Sao
+# conservadoras de proposito: um alarme falso so manda um comentario para um humano. As palavras ficam
+# em minusculas e sem acento (o programa tira os acentos do comentario antes de comparar).
+# words = palavras ou frases inteiras. stems = o comeco de uma palavra.
+version = 1
+
+[crisis]
+words = ["suicidio", "suicida", "me matar", "vou me matar", "quero morrer", "queria morrer", "acabar com a minha vida", "acabar com minha vida", "tirar minha vida", "nao quero mais viver", "nao aguento mais", "melhor morta", "melhor morto", "automutilacao", "me cortar", "me machucar", "overdose", "morra", "se mata", "se matar", "mata voce"]
+stems = ["suicid", "automutil"]
+
+[violence]
+words = ["vou te matar", "te matar", "te mato", "vou te pegar", "vou te achar", "vou te bater", "vou te machucar", "te esfaquear", "te dar um tiro", "vou atirar", "ameaca de bomba", "bomba", "vou acabar com voce", "voce vai pagar", "voce esta morta", "voce esta morto", "queimar sua casa", "estuprar", "matar todo mundo"]
+stems = ["assassin", "massacr", "terroris"]
+
+[hate]
+words = ["idiota", "idiotas", "imbecil", "burra", "burro", "lixo", "inutil", "cala a boca", "cale a boca", "velha feia", "velha nojenta", "gorda", "te odeio", "odeio voce", "volta pro seu pais", "nazista", "nazistas", "retardada", "retardado", "vagabunda", "puta", "piranha", "desgracada", "verme", "escoria", "macaco", "veado", "bicha", "traveco"]
+stems = ["racis", "homofob", "xenofob", "antissemit", "misogin", "machist"]
+
+[sexual]
+words = ["sexo", "sexy", "sexual", "nua", "nudes", "pelada", "pelado", "porn", "porno", "tesao", "gostosa", "gostoso", "safada", "safado", "putaria", "onlyfans", "manda foto", "manda nudes", "peitos", "bunda", "pau", "buceta", "transar", "ficar com voce", "fetiche", "erotico"]
+stems = ["pornogra", "orgasm", "masturb", "nudez"]
+
+[personal_data]
+words = ["seu telefone", "seu numero", "numero do seu", "seu celular", "seu endereco", "endereco da sua", "onde voce mora", "onde mora", "seu email", "seu e-mail", "seu sobrenome", "nome completo", "seu cpf", "cpf", "cartao de credito", "conta bancaria", "sua localizacao", "que cidade", "data de nascimento", "seu pix", "chave pix", "gmail", "hotmail", "yahoo", "icloud"]
+stems = []
+
+[spam]
+words = ["segue de volta", "sigo de volta", "sdv", "s4s", "seguir para seguir", "curtir para curtir", "seguidores gratis", "comprar seguidores", "ganhe seguidores", "veja meu perfil", "visite meu perfil", "confira meu perfil", "confere meu perfil", "codigo promocional", "cupom de desconto", "ganhe dinheiro", "dinheiro facil", "renda extra", "trabalhe em casa", "renda passiva", "cripto", "criptomoeda", "bitcoin", "forex", "sorteio", "clique no link", "link na bio", "chame no privado para", "parceria", "publi", "divulgar", "resultado garantido", "oportunidade de investimento", "100 por cento gratis"]
+stems = ["followback"]
+
+[off_platform]
+words = ["whatsapp", "zap", "zap zap", "wpp", "telegram", "signal", "chama no privado", "chame no privado", "me chama", "me chame", "chama no direct", "chama no dm", "manda no direct", "manda mensagem", "me manda mensagem", "inbox", "dm", "direct", "me liga", "liga pra mim", "me ligue", "me contata", "fala comigo no", "vamos conversar la", "discord", "wechat", "viber"]
+stems = []
+
+[impersonation]
+words = ["sou a verdadeira", "sou o verdadeiro", "conta oficial", "perfil oficial", "suporte oficial", "equipe de suporte", "suporte do instagram", "suporte da meta", "sou do suporte", "verifique sua conta", "verificacao da conta", "selo de verificacao", "sua conta sera", "conta suspensa", "sua conta sera suspensa", "violacao de direitos autorais", "violou nossos termos", "sou a dona", "sou o dono", "eu administro esta conta", "trabalho no instagram", "sou administrador"]
+stems = []
+
+[advice]
+words = ["dosagem", "posso tomar", "devo tomar", "que remedio", "qual remedio", "receita medica", "prescrever", "diagnostico", "sintomas", "gravida", "gravidez", "e seguro", "efeitos colaterais", "antidepressivo", "antidepressivos", "terapia", "terapeuta", "psicologo", "psiquiatra", "medico", "medica", "advogado", "advogada", "processo judicial", "processar", "guarda dos filhos", "pensao", "divorcio", "aconselhamento juridico", "aconselhamento medico", "conselho financeiro", "devo investir", "dica de acoes", "imposto", "emprestimo", "financiamento", "falencia", "divida", "dividas", "medida protetiva", "e legal"]
+stems = ["medicament", "investi"]
+
+[politics_religion]
+words = ["politica", "politico", "politicos", "eleicao", "eleicoes", "votar", "voto", "votei", "voce votou", "bolsonaro", "lula", "esquerda", "direita", "governo", "presidente", "congresso", "stf", "aborto", "imigracao", "deus", "jesus", "cristo", "cristao", "cristas", "crista", "igreja", "biblia", "orar", "oracao", "oracoes", "reza", "rezar", "alah", "muculmano", "islamico", "islao", "judeu", "judia", "hindu", "ateu", "ateia", "religiao", "religioso", "religiosa", "pastor", "pastora", "abencoe", "abencoado", "abencoada", "ceu", "inferno", "umbanda", "candomble", "espirita"]
+stems = ["politic", "evangel"]

@@ -1,0 +1,33 @@
+name: Feature request / Pedir um recurso
+description: Suggest an idea / Sugira uma ideia
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please do not paste tokens, account ids or personal data. / Não cole chaves, números de conta nem dados pessoais.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem do you want to solve? / Que problema você quer resolver?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What do you propose? / O que você propõe?
+    validations:
+      required: true
+  - type: dropdown
+    id: capability
+    attributes:
+      label: Which area? / Qual área?
+      options:
+        - Reading / Leitura
+        - Publishing / Publicação
+        - Comments / Comentários
+        - Messages / Mensagens
+        - Scheduling / Agendamento
+        - Setup / Configuração
+        - Documentation / Documentação
+        - Other / Outro

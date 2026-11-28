@@ -1,0 +1,34 @@
+title = "feedhelm gitleaks config"
+
+# The syntax of this file (the [[allowlists]] block of gitleaks 8.25 and later) must be checked with the
+# installed gitleaks at release time: gitleaks dir . --config .gitleaks.toml
+
+[extend]
+useDefault = true
+
+# Only the exact fake values that tests use to prove that secrets never leak. Every value contains
+# the word CANARY. No path is allowlisted, so a real secret anywhere (tests included) is still found. The second block lists the
+# remaining false positives one by one: code that forwards a confirm token / idempotency key between
+# functions, and the exact fake strings the tests use. Nothing else is allowlisted.
+[[allowlists]]
+description = "test canaries"
+regexes = [
+  '''(?i)[A-Za-z0-9_.-]*CANARY[A-Za-z0-9_.-]*''',
+]
+
+[[allowlists]]
+description = "forwarding the confirm token and idempotency key between functions, and fixed fake test values"
+regexTarget = "match"
+regexes = [
+  '''(?i)idempotency_key"?\s*[:=]\s*"key-12345678"''',
+  '''FAKE_TOKEN\s*=\s*"Qw3rTy9uIoPaSdFgHjKl_Z"''',
+  '''PUBLISH_TOKEN_FRAG,\s*"AbC123dEf456GhI789jKl0"''',
+  '''secret\s*=\s*"0123456789abcdef0123456789abcdef"''',
+]
+
+[[allowlists]]
+description = "code that forwards its own confirm_token and idempotency_key arguments"
+regexTarget = "line"
+regexes = [
+  '''confirm_token=confirm_token,\s*idempotency_key=idempotency_key''',
+]

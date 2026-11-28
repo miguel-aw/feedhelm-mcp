@@ -1,0 +1,45 @@
+name: Bug report / Relatar um problema
+description: Something does not work as expected / Algo não funciona como esperado
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste tokens, app secrets, account ids, handles or screenshots that show personal data.** Use placeholders. For a security problem do not open an issue: read SECURITY.md and use private vulnerability reporting.
+
+        **Nunca cole chaves de acesso, segredos do app, números de conta, nomes de usuário nem capturas de tela com dados pessoais.** Use marcadores. Para um problema de segurança não abra uma issue: leia o SECURITY.md e use o relato privado de vulnerabilidades.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened? / O que aconteceu?
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect? / O que você esperava?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Output of feedhelm version / Saída de feedhelm version
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of feedhelm doctor / Saída de feedhelm doctor
+      description: It is already redacted. Check it once more before you paste it. / Já vem sem segredos. Confira de novo antes de colar.
+      render: text
+  - type: input
+    id: os
+    attributes:
+      label: Operating system / Sistema operacional
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language / Idioma
+      options:
+        - English
+        - Português (Brasil)

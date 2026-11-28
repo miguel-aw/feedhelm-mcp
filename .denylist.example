@@ -1,0 +1,8 @@
+# Copy this file to .denylist.local (git-ignored, never commit it) and list
+# SPECIFIC private terms below, one per line: full names and full handles, not
+# short or common words. Matching is case-insensitive. Terms under 4 characters
+# are ignored. Replace the placeholder lines below.
+# full-name-here
+# instagram-handle-here
+# sibling-project-name-here
+# real-app-id-here

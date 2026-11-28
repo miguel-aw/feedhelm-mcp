@@ -1,0 +1,45 @@
+# Built-in "needs a person" screens, English. These are always on: a comment that matches is never
+# answered automatically, whatever the person's rules say. Keep them conservative: a false alarm only
+# sends one comment to a human, a miss could put an automatic reply under a vulnerable person.
+# words = whole words or phrases (lowercase, no accents). stems = the start of a word.
+version = 1
+
+[crisis]
+words = ["suicide", "suicidal", "kill myself", "end my life", "end it all", "want to die", "wanna die", "better off dead", "no reason to live", "self harm", "cut myself", "hurt myself", "overdose", "can't go on", "cant go on", "don't want to live", "dont want to live", "take my own life", "kill me", "kys", "kill yourself"]
+stems = ["suicid", "selfharm"]
+
+[violence]
+words = ["kill you", "kill him", "kill her", "kill them", "kill everyone", "murder you", "hurt you", "hunt you down", "find you and", "i will find you", "i'll find you", "shoot you", "shoot up", "stab you", "beat you up", "bomb threat", "burn your house", "you will pay", "you're dead", "youre dead", "death threat", "rape you", "gonna kill"]
+stems = ["assassin", "massacre", "terroris"]
+
+[hate]
+words = ["idiot", "idiots", "moron", "stupid cow", "worthless", "loser", "shut up", "shut your mouth", "ugly hag", "old hag", "fat pig", "you suck", "i hate you", "go back to your country", "white power", "nazi", "nazis", "retard", "retarded", "faggot", "slut", "whore", "bitch", "bastard", "scum", "trash human", "subhuman", "vermin"]
+stems = ["racis", "homophob", "xenophob", "antisemit", "misogyn", "bigot"]
+
+[sexual]
+words = ["sex", "sexy", "sexting", "nude", "nudes", "naked", "porn", "horny", "onlyfans", "send pics", "send me pics", "hot body", "boobs", "dick", "pussy", "blowjob", "hookup", "hook up", "one night stand", "sugar daddy", "sugar mommy", "fetish", "erotic"]
+stems = ["porno", "orgasm", "masturbat", "nudity"]
+
+[personal_data]
+words = ["phone number", "your number", "your address", "home address", "where do you live", "your email", "email address", "your last name", "full name", "social security", "ssn", "credit card", "bank account", "your location", "what city", "your passport", "your cpf", "date of birth", "gmail", "hotmail", "yahoo", "icloud"]
+stems = ["postcode", "zipcode"]
+
+[spam]
+words = ["follow for follow", "f4f", "l4l", "like for like", "free followers", "buy followers", "get followers", "check my page", "check my profile", "check out my", "visit my", "promo code", "discount code", "earn money", "make money", "work from home", "passive income", "crypto", "bitcoin", "forex", "giveaway", "click the link", "link in bio", "dm for", "collab", "sponsor", "promote your", "guaranteed results", "investment opportunity", "100 percent free"]
+stems = ["followback", "cashapp"]
+
+[off_platform]
+words = ["whatsapp", "whats app", "telegram", "signal app", "snapchat", "dm me", "dm you", "inbox me", "message me privately", "private message", "pm me", "text me", "call me", "email me", "contact me", "reach me", "my number", "add me on", "move to", "talk off here", "discord", "wechat", "viber"]
+stems = []
+
+[impersonation]
+words = ["i am the real", "i'm the real", "im the real", "the real grace", "official account", "official support", "support team", "instagram support", "meta support", "verify your account", "verification badge", "your account will be", "account suspended", "copyright violation", "violated our terms", "i am her", "i am the owner", "i'm the owner", "im the owner", "i run this account", "admin here", "i work for instagram"]
+stems = []
+
+[advice]
+words = ["dosage", "should i take", "can i take", "what medication", "which medication", "prescription", "prescribe", "diagnose", "diagnosis", "symptoms", "pregnant", "pregnancy", "is it safe to", "side effects", "antidepressant", "antidepressants", "therapy", "therapist", "doctor", "lawyer", "attorney", "lawsuit", "sue him", "sue her", "sue them", "custody", "divorce lawyer", "legal advice", "medical advice", "financial advice", "should i invest", "stock tips", "tax advice", "loan", "mortgage", "bankruptcy", "debt", "insurance claim", "restraining order", "is it legal"]
+stems = ["medicat", "invest"]
+
+[politics_religion]
+words = ["politics", "political", "election", "elections", "vote", "voting", "voted", "democrat", "democrats", "republican", "republicans", "liberal", "liberals", "conservative", "conservatives", "trump", "biden", "president", "government", "congress", "abortion", "immigration", "gun control", "god", "jesus", "christ", "christian", "christians", "church", "bible", "pray", "prayer", "prayers", "allah", "muslim", "muslims", "islam", "jewish", "jews", "hindu", "atheist", "religion", "religious", "pastor", "blessed", "heaven", "hell"]
+stems = ["politic", "evangel"]

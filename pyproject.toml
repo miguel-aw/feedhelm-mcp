@@ -1,0 +1,94 @@
+[build-system]
+requires = ["hatchling>=1.33"]
+build-backend = "hatchling.build"
+
+[project]
+name = "feedhelm-mcp"
+version = "0.1.0"
+description = "Unofficial MCP server for Instagram professional accounts, using the Instagram Graph API (not affiliated with Meta)"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["mcp", "model-context-protocol", "instagram-graph-api", "claude"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Operating System :: MacOS",
+    "Intended Audience :: End Users/Desktop",
+    "Topic :: Internet",
+]
+authors = [{ name = "feedhelm contributors" }]
+dependencies = [
+    "mcp>=2.3.0,<3",
+    "httpx>=0.28.1,<0.29",
+    "pydantic>=2.12",
+    "pydantic-settings>=2.16,<3",
+    "python-dotenv>=1.2,<2",
+]
+
+[project.optional-dependencies]
+keyring = ["keyring>=25.7,<26"]
+s3 = ["boto3>=1.44,<2"]
+
+[project.scripts]
+feedhelm = "feedhelm_mcp.cli.main:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2,<10",
+    "pytest-asyncio>=1.5,<2",
+    "respx>=0.23.1,<0.24",
+    "ruff>=0.17.5,<0.18",
+    "mypy>=2.4,<3",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/feedhelm_mcp"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/feedhelm_mcp",
+    "tests",
+    "docs",
+    "scripts",
+    "README.md",
+    "README.pt-BR.md",
+    "LICENSE",
+    "CHANGELOG.md",
+    "SECURITY.md",
+    "CONTRIBUTING.md",
+    ".env.example",
+    "pyproject.toml",
+]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".planning", "BRIEF.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "T20", "ASYNC", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S603", "S605", "S607", "T201"]
+"scripts/**" = ["S603", "S607", "T201"]
+"src/feedhelm_mcp/cli/output.py" = ["T201"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-p no:cacheprovider -q --strict-markers"
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src"]
+
+[[tool.mypy.overrides]]
+# boto3 and botocore ship no type information; they are imported lazily behind ObjectStore.
+module = ["boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true

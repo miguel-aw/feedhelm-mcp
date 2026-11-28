@@ -1,0 +1,171 @@
+"""publish_reel_file: a Reel from a video file on the person's own computer, through their own bucket.
+
+The tool is a thin shell: bucket and file checks, one PublishService call. The model supplies a
+path and words; it never sees file bytes, bucket values or the public URL. The request arguments
+(and so the audit entry and the approval hash) hold the file's hash, size and extension only.
+"""
+
+from typing import Annotated
+
+from pydantic import Field
+
+from feedhelm_mcp.config.settings import Settings
+from feedhelm_mcp.i18n.catalog import Lang, t
+from feedhelm_mcp.publish.builder import reel_params, resumable_reel_params
+from feedhelm_mcp.publish.deps import PublishDeps
+from feedhelm_mcp.publish.file_ports import FilePorts
+from feedhelm_mcp.publish.file_upload import make_file_uploader, make_resumable_uploader
+from feedhelm_mcp.publish.flow import JobKind
+from feedhelm_mcp.publish.local_file import LocalVideo
+from feedhelm_mcp.redact.redactor import REDACTED
+from feedhelm_mcp.safety.wiring import GuardPort
+from feedhelm_mcp.tools.descriptions import describe
+from feedhelm_mcp.tools.inputs import ConfirmToken, DryRun, IdemKey
+from feedhelm_mcp.tools.publish import AiFlag, Caption, publish_tool_spec
+from feedhelm_mcp.tools.publish_models import PublishResult
+from feedhelm_mcp.tools.publish_requests import build_reel_file_request
+from feedhelm_mcp.tools.publish_run import PublishService
+from feedhelm_mcp.tools.reel_intake import intake_reel_file
+from feedhelm_mcp.tools.runtime import ReadRuntime
+from feedhelm_mcp.tools.spec import ToolSpec
+
+MAX_PATH_CHARS = 1024
+RANDOM_NAME = "<random name chosen at upload>"
+
+FILE_DESCRIPTION = describe(
+    "Publishes a Reel from a video file (.mp4 or .mov) on the person's own computer. The file must "
+    "be inside their home folder or a folder they allowed in settings. The server uploads it to the "
+    "person's own storage bucket and publishes it; you never see the file or the bucket values. "
+    "Always set is_ai_generated honestly. Use dry_run first: it shows the video facts and the "
+    "destination and uploads nothing. A direct upload route without a bucket (Route B) exists but is "
+    "EXPERIMENTAL and UNVERIFIED: it is off unless the person enabled it in the settings. "
+    "If the answer is 'processing', do not call this again: use "
+    "continue_publish with the job id. If the answer is 'unknown', do not publish again before the "
+    "person checks Instagram.",
+    experimental=True,
+    write=True,
+    untrusted=True,
+)
+
+FilePath = Annotated[
+    str,
+    Field(
+        min_length=1, max_length=MAX_PATH_CHARS, description="Path of the video file on the person's computer"
+    ),
+]
+
+
+def _aspect(video: LocalVideo) -> str:
+    width, height = video.facts.width, video.facts.height
+    if not (width and height):
+        return "unknown"
+    return "9:16" if abs(width / height - 9 / 16) <= 0.02 else f"{width}:{height}"
+
+
+def video_facts(video: LocalVideo, lang: Lang) -> dict[str, object]:
+    facts = video.facts
+    return {
+        "duration_s": None if facts.duration_s is None else round(facts.duration_s, 1),
+        "size_mb": round(video.size / 1024**2, 1),
+        "width": facts.width,
+        "height": facts.height,
+        "fps": None if facts.fps is None else round(facts.fps, 2),
+        "video_codec": facts.video_codec,
+        "audio": facts.audio_codec or "none",
+        "aspect": _aspect(video),
+        "warnings": [t(key, lang) for key in video.verdict.warnings],
+        "not_checked": [t(key, lang) for key in video.verdict.not_checked],
+    }
+
+
+def _facts(video: LocalVideo, settings: Settings, lang: Lang) -> dict[str, object]:
+    return {
+        **video_facts(video, lang),
+        "bucket_label": settings.media_bucket_label,
+        "key_pattern": f"{settings.media_key_prefix}/{RANDOM_NAME}{video.ext}",
+        "public_url": f"{REDACTED}/{settings.media_key_prefix}/{RANDOM_NAME}{video.ext}",
+    }
+
+
+def _resumable_fields(video: LocalVideo, lang: Lang) -> dict[str, object]:
+    """Route B preview: the video facts, the route and its UNVERIFIED note; no bucket fields exist."""
+    base = _facts(video, Settings(), lang)
+    for name in ("bucket_label", "key_pattern", "public_url"):
+        base.pop(name)
+    return {
+        **base,
+        "route": "resumable (experimental)",
+        "route_note": t("publish.resumable_unverified", lang),
+    }
+
+
+def publish_file_specs(
+    rt: ReadRuntime, guard: GuardPort, settings: Settings, deps: PublishDeps, ports: FilePorts
+) -> list[ToolSpec]:
+    service = PublishService(rt, guard, settings, deps)
+
+    async def publish_reel_file(
+        file_path: FilePath,
+        is_ai_generated: AiFlag,
+        caption: Caption = "",
+        share_to_feed: Annotated[bool, Field(description="Also show the Reel in the main feed")] = True,
+        dry_run: DryRun = False,
+        confirm_token: ConfirmToken = None,
+        idempotency_key: IdemKey = None,
+    ) -> PublishResult:
+        intake = await intake_reel_file(rt, settings, ports, file_path)
+        found, config, resumable = intake.video, intake.config, intake.resumable
+        if resumable:
+            params = resumable_reel_params(caption, ai=is_ai_generated, share_to_feed=share_to_feed)
+            kind: JobKind = "reel_resumable"
+            fields = _resumable_fields(found, rt.lang)
+            uploader = make_resumable_uploader(
+                uploader=rt.resumable_uploader(),
+                path=found.resolved_path,
+                sha256=found.sha256,
+                size=found.size,
+            )
+        else:
+            assert config is not None  # noqa: S101 - narrowed above
+            params = reel_params("", caption, ai=is_ai_generated, share_to_feed=share_to_feed)
+            kind = "reel_file"
+            fields = _facts(found, settings, rt.lang)
+            uploader = make_file_uploader(
+                ports=ports,
+                config=config,
+                settings=settings,
+                path=found.resolved_path,
+                sha256=found.sha256,
+                size=found.size,
+                ext=found.ext,
+                is_mov=found.is_mov,
+                params=params,
+            )
+        request = build_reel_file_request(
+            {
+                "file_sha256": found.sha256,
+                "file_size": found.size,
+                "file_ext": found.ext,
+                "caption": caption,
+                "is_ai_generated": is_ai_generated,
+                "share_to_feed": share_to_feed,
+                **({"route": "resumable"} if resumable else {}),
+            },
+            kind=kind,
+            params=params,
+            preview_fields=fields,
+            uploader=uploader,
+        )
+        return await service.run(
+            request, dry_run=dry_run, confirm_token=confirm_token, idempotency_key=idempotency_key
+        )
+
+    return [
+        publish_tool_spec(
+            "publish_reel_file",
+            "Publish a Reel from a file",
+            FILE_DESCRIPTION,
+            publish_reel_file,
+            experimental=True,
+        )
+    ]

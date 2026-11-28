@@ -1,0 +1,115 @@
+"""Pure builders for publish requests, shared by the publish tools and the scheduled runner.
+
+Each builder takes the business args exactly as the tool hashes and audits them, and returns the
+same `PublishRequest` the tool used to build inline. Publishing now and publishing later therefore
+send the same content, the same AI flag and the same hash.
+"""
+
+from collections.abc import Mapping
+from typing import Any
+from urllib.parse import urlsplit
+
+from feedhelm_mcp.publish.builder import ContainerParams, child_params, image_params, reel_params
+from feedhelm_mcp.publish.deps import Uploader
+from feedhelm_mcp.publish.executor import ContainerPlan
+from feedhelm_mcp.publish.flow import JobKind
+from feedhelm_mcp.tools.publish_run import PublishRequest
+
+
+def _host(url: str) -> str:
+    return urlsplit(url).hostname or ""
+
+
+def build_image_request(args: Mapping[str, Any]) -> PublishRequest:
+    url = str(args["image_url"])
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    return PublishRequest(
+        tool="publish_image",
+        kind="image",
+        args=dict(args),
+        urls=(url,),
+        caption=caption,
+        plan=ContainerPlan(
+            kind="image",
+            params=image_params(url, caption, ai=ai, alt_text=args.get("alt_text")),
+            caption=caption,
+            ai=ai,
+        ),
+        preview_fields={"url_host": _host(url), "is_ai_generated": ai},
+    )
+
+
+def build_carousel_request(args: Mapping[str, Any]) -> PublishRequest:
+    items = [dict(item) for item in args["items"]]
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    return PublishRequest(
+        tool="publish_carousel",
+        kind="carousel",
+        args={**args, "items": items},
+        urls=tuple(str(item["url"]) for item in items),
+        caption=caption,
+        plan=ContainerPlan(
+            kind="carousel",
+            children=tuple(
+                child_params(str(item["url"]), item.get("kind", "image"), alt_text=item.get("alt_text"))
+                for item in items
+            ),
+            caption=caption,
+            ai=ai,
+        ),
+        expected_children=len(items),
+        preview_fields={
+            "item_count": len(items),
+            "url_host": _host(str(items[0]["url"])),
+            "is_ai_generated": ai,
+        },
+    )
+
+
+def build_reel_url_request(args: Mapping[str, Any]) -> PublishRequest:
+    url = str(args["video_url"])
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    share = bool(args["share_to_feed"])
+    return PublishRequest(
+        tool="publish_reel",
+        kind="reel_url",
+        args=dict(args),
+        urls=(url,),
+        caption=caption,
+        plan=ContainerPlan(
+            kind="reel_url",
+            params=reel_params(
+                url, caption, ai=ai, share_to_feed=share, thumb_offset_ms=args.get("thumb_offset_ms")
+            ),
+            caption=caption,
+            ai=ai,
+        ),
+        preview_fields={"url_host": _host(url), "is_ai_generated": ai, "share_to_feed": share},
+    )
+
+
+def build_reel_file_request(
+    args: Mapping[str, Any],
+    *,
+    kind: JobKind,
+    params: ContainerParams,
+    preview_fields: Mapping[str, Any],
+    uploader: Uploader | None,
+) -> PublishRequest:
+    """The local-file Reel request. The args hold the file's hash, size and extension, never its path."""
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    share = bool(args["share_to_feed"])
+    return PublishRequest(
+        tool="publish_reel_file",
+        kind=kind,
+        args=dict(args),
+        urls=(),
+        caption=caption,
+        plan=ContainerPlan(kind=kind, params=params, caption=caption, ai=ai),
+        preview_fields={**preview_fields, "is_ai_generated": ai, "share_to_feed": share},
+        uploader=uploader,
+    )
