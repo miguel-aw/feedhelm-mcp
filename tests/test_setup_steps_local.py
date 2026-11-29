@@ -52,13 +52,20 @@ def test_prerequisites_report_everything_without_network() -> None:
     assert fields["python"] == "3.12"
 
 
-def test_executable_order_prefers_python_module_when_package_unpublished() -> None:
+def test_executable_order_uses_uvx_when_nothing_is_installed() -> None:
     env = FakeEnvironment(which_table={"uvx": "/opt/bin/uvx"})
     out = prereq(env)
     assert out.choice is not None
+    assert out.choice.kind == "uvx"
+    assert out.choice.path == "/opt/bin/uvx"
+    assert out.result.fields["executable_kind"] == "uvx"
+
+
+def test_executable_order_falls_back_to_python_module_without_uvx() -> None:
+    out = prereq(FakeEnvironment())
+    assert out.choice is not None
     assert out.choice.kind == "python_module"
     assert out.choice.path == "/abs/venv/bin/python"
-    assert out.result.fields["executable_kind"] == "python_module"
 
 
 def test_installed_binary_wins() -> None:

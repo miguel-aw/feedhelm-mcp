@@ -4,7 +4,7 @@
 
 Esta página coloca a ferramenta no seu computador. Leva cerca de dez minutos. Você não precisa saber programar, mas vai digitar alguns comandos numa janela de terminal (no Mac: o aplicativo chamado Terminal).
 
-**Situação real:** o pacote ainda não está no PyPI, então hoje não dá para instalar com uma única linha de `uvx`. Até a publicação, você instala a partir de uma cópia do código ou de um arquivo wheel (um único arquivo instalável) que você mesmo gera. Os dois jeitos estão abaixo.
+**Situação:** o pacote está no PyPI como `feedhelm-mcp` (primeira versão em 2026-11-28), então dá para rodá-lo com uma única linha de `uvx` depois de instalar o uv. Você também pode instalá-lo como um comando permanente, ou gerá-lo você mesmo a partir de uma cópia do código ou de um arquivo wheel (um único arquivo instalável). Todos os jeitos estão abaixo.
 
 ## Requisitos
 
@@ -24,20 +24,27 @@ uv --version
 
 Escolha um jeito.
 
-**Jeito 1: a partir de uma cópia do código.** Baixe ou clone o projeto para uma pasta e instale a partir dela. `/CAMINHO/ABSOLUTO/PARA/feedhelm-mcp` representa o caminho completo da pasta.
+**Jeito 1: pelo PyPI (recomendado).** Nada para baixar à mão. Rode sob demanda com `uvx`, ou instale o comando `feedhelm` uma vez:
+
+```bash
+uvx --with keyring --from feedhelm-mcp feedhelm setup
+uv tool install --with keyring feedhelm-mcp
+```
+
+**Jeito 2: a partir de uma cópia do código.** Baixe ou clone o projeto para uma pasta e instale a partir dela. `/CAMINHO/ABSOLUTO/PARA/feedhelm-mcp` representa o caminho completo da pasta.
 
 ```bash
 uv tool install /CAMINHO/ABSOLUTO/PARA/feedhelm-mcp
 ```
 
-**Jeito 2: a partir de um wheel.** Dentro da pasta do projeto, gere o wheel e instale o arquivo criado na pasta `dist`.
+**Jeito 3: a partir de um wheel.** Dentro da pasta do projeto, gere o wheel e instale o arquivo criado na pasta `dist`.
 
 ```bash
 uv build --wheel
-uv tool install /CAMINHO/ABSOLUTO/PARA/dist/feedhelm_mcp-0.1.0-py3-none-any.whl
+uv tool install /CAMINHO/ABSOLUTO/PARA/dist/feedhelm_mcp-0.1.1-py3-none-any.whl
 ```
 
-Os dois jeitos instalam um comando chamado `feedhelm`. O nome do pacote é `feedhelm-mcp`; o nome puro `feedhelm` não é o pacote deste projeto, então nunca instale só por esse nome.
+Os jeitos 1 (a linha `uv tool install`), 2 e 3 instalam um comando chamado `feedhelm`. O nome do pacote é `feedhelm-mcp`; o nome puro `feedhelm` não é o pacote deste projeto, então nunca instale só por esse nome.
 
 ## Conferir se funciona
 

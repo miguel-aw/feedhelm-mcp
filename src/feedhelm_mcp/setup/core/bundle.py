@@ -13,9 +13,8 @@ from typing import Final
 ENTRY_FILE: Final = "SKILL.md"
 MIN_FENCE: Final = 3
 
-# These lines are updated when the package is published.
 INSTALL_LINES: Final[tuple[str, ...]] = (
-    "The package is not published yet; this is a placeholder until the release:",
+    "The package is on PyPI. Run this in a normal terminal (needs uv installed):",
     "uvx --with keyring --from feedhelm-mcp feedhelm setup",
     "If it is already installed: feedhelm setup",
 )

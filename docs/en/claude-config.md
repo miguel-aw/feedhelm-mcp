@@ -6,13 +6,7 @@ The server speaks MCP over stdio, so any MCP app can launch it. This page covers
 
 ## Why the snippets use --from
 
-**Why `--from`?** The command (`feedhelm`) and the package (`feedhelm-mcp`) have different names, so never run `uvx` with only the name `feedhelm`: it asks PyPI for a package called `feedhelm`, which is not this project and could be someone else's code. This project's package name is `feedhelm-mcp`. It is not on PyPI yet, so until it is, replace `feedhelm-mcp` in the snippets below with the path of a wheel you built yourself (see the [install guide](install.md)):
-
-```bash
-uv build --wheel
-```
-
-The wheel appears in `dist/`, for example `/ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.0-py3-none-any.whl`.
+**Why `--from`?** The command (`feedhelm`) and the package (`feedhelm-mcp`) have different names, so never run `uvx` with only the name `feedhelm`: it asks PyPI for a package called `feedhelm`, which is not this project and could be someone else's code. This project's package name is `feedhelm-mcp`. It is on PyPI, so the snippets below work as written. If you build the wheel yourself instead (see the [install guide](install.md)), replace `feedhelm-mcp` in the snippets with the path of the file in `dist/`, for example `/ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.1-py3-none-any.whl`.
 
 **Why `--with keyring`?** `uvx` runs the server in an isolated environment without the `keyring` package, so a token saved in your system keychain would be invisible ("No access token is saved yet"). Keep `--with keyring` in the command (or use the `keyring` extra).
 

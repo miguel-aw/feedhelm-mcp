@@ -75,8 +75,8 @@ def test_entries_never_carry_env_or_secret(canary: str) -> None:
         assert canary not in json.dumps(entry)
 
 
-def test_package_is_not_published_yet() -> None:
-    assert server_entry.PACKAGE_PUBLISHED is False
+def test_package_is_published() -> None:
+    assert server_entry.PACKAGE_PUBLISHED is True
 
 
 def test_installed_binary_wins() -> None:
@@ -86,24 +86,25 @@ def test_installed_binary_wins() -> None:
     assert entry_for(choice) == {"command": "/abs/bin/feedhelm", "args": ["serve"]}
 
 
-def test_uvx_present_but_unpublished_is_never_chosen() -> None:
-    choice = choose_executable(which_from({"uvx": "/abs/bin/uvx"}), PY, "darwin")
-    assert (choice.kind, choice.path) == ("python_module", PY)
-    assert entry_for(choice) == build_python_module_entry(PY)
-
-
-def test_nothing_found_falls_back_to_python_module() -> None:
-    assert choose_executable(which_from({}), PY, "darwin").kind == "python_module"
-
-
-def test_uvx_chosen_once_published_and_no_installed_binary(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(server_entry, "PACKAGE_PUBLISHED", True)
+def test_uvx_is_chosen_when_no_installed_binary() -> None:
     choice = choose_executable(which_from({"uvx": "/abs/bin/uvx"}), PY, "darwin")
     assert (choice.kind, choice.path) == ("uvx", "/abs/bin/uvx")
     assert entry_for(choice)["args"][:4] == ["--with", "keyring", "--from", "feedhelm-mcp"]
-    # published but uvx missing: still the python module
-    assert choose_executable(which_from({}), PY, "darwin").kind == "python_module"
-    # installed binary still beats uvx
+
+
+def test_nothing_found_falls_back_to_python_module() -> None:
+    choice = choose_executable(which_from({}), PY, "darwin")
+    assert choice.kind == "python_module"
+    assert entry_for(choice) == build_python_module_entry(PY)
+
+
+def test_unpublished_flag_would_skip_uvx(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(server_entry, "PACKAGE_PUBLISHED", False)
+    choice = choose_executable(which_from({"uvx": "/abs/bin/uvx"}), PY, "darwin")
+    assert choice.kind == "python_module"
+
+
+def test_installed_binary_beats_uvx() -> None:
     both = which_from({"feedhelm": "/abs/bin/feedhelm", "uvx": "/abs/bin/uvx"})
     assert choose_executable(both, PY, "darwin").kind == "installed"
 

@@ -98,10 +98,11 @@ def test_real_bundle_has_no_personal_or_forbidden_content() -> None:
         assert match in ("@example.com", "@example.org"), match
 
 
-def test_install_lines_mark_the_unpublished_name() -> None:
+def test_install_lines_use_the_published_package() -> None:
     joined = "\n".join(INSTALL_LINES)
     assert "feedhelm-mcp" in joined and "feedhelm setup" in joined
-    assert "not published" in joined.lower()
+    assert "not published" not in joined.lower()
+    assert "on PyPI" in joined
 
 
 def test_bundle_is_current() -> None:

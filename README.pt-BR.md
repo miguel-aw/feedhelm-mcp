@@ -9,7 +9,7 @@ Servidor MCP não oficial para contas profissionais do Instagram, usando a Insta
 
 ## Situação
 
-Em desenvolvimento, versão 0.1.0, **ainda não publicado no PyPI** (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
+Em desenvolvimento, versão 0.1.1, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
 
 ## O que ele faz
 
@@ -24,7 +24,7 @@ O assistente **nunca vê a sua chave de acesso nem o segredo do app**: o servido
 
 ## Instalar
 
-O pacote ainda não está no PyPI, então instale a partir de uma cópia do código-fonte ou de um wheel que você mesmo gera. O [guia de instalação](docs/pt-BR/install.md) mostra os dois jeitos, passo a passo, para quem não programa. Você precisa do Python 3.12 ou mais novo, que a ferramenta chamada uv instala para você.
+O pacote está no PyPI como `feedhelm-mcp`; com o uv instalado você o roda sem baixar nada à mão: `uvx --with keyring --from feedhelm-mcp feedhelm setup`. Se preferir, ainda dá para instalar a partir de uma cópia do código-fonte ou de um wheel que você mesmo gera. O [guia de instalação](docs/pt-BR/install.md) mostra todos os jeitos, passo a passo, para quem não programa. Você precisa do Python 3.12 ou mais novo, que a ferramenta chamada uv instala para você.
 
 ## Configuração guiada
 
@@ -110,13 +110,7 @@ As mensagens seguem o idioma do seu computador (inglês ou português do Brasil)
 
 O servidor fala MCP por stdio, então qualquer app MCP consegue iniciá-lo. Estes passos valem para o **Claude Code** e o **Claude Desktop**. Faça antes os passos de "Verifique sua conexão" acima, para o servidor achar sua chave.
 
-**Por que os exemplos usam `--from`.** O comando (`feedhelm`) e o pacote (`feedhelm-mcp`) têm nomes diferentes, então nunca rode o `uvx` sÃ³ com o nome `feedhelm`: ele pede ao PyPI um pacote chamado `feedhelm`, que não é este projeto e poderia ser código de outra pessoa. O nome do pacote deste projeto é `feedhelm-mcp`. Ele ainda não foi publicado; enquanto isso, troque `feedhelm-mcp` nos exemplos abaixo pelo caminho de um arquivo wheel que você mesmo gerou:
-
-```
-uv build --wheel
-```
-
-O wheel aparece em `dist/` (por exemplo `/CAMINHO/ABSOLUTO/PARA/dist/feedhelm_mcp-0.1.0-py3-none-any.whl`).
+**Por que os exemplos usam `--from`.** O comando (`feedhelm`) e o pacote (`feedhelm-mcp`) têm nomes diferentes, então nunca rode o `uvx` sÃ³ com o nome `feedhelm`: ele pede ao PyPI um pacote chamado `feedhelm`, que não é este projeto e poderia ser código de outra pessoa. O nome do pacote deste projeto é `feedhelm-mcp`. Ele está no PyPI, então os exemplos abaixo funcionam como estão. Se você gerar o wheel por conta própria (`uv build --wheel`), troque `feedhelm-mcp` nos exemplos pelo caminho do arquivo em `dist/` (por exemplo `/CAMINHO/ABSOLUTO/PARA/dist/feedhelm_mcp-0.1.1-py3-none-any.whl`).
 
 **Por que `--with keyring`.** O `uvx` roda o servidor num ambiente isolado, que não inclui o pacote `keyring`. Sem ele o servidor não enxerga o token salvo no chaveiro do sistema e diz "Ainda não há uma chave de acesso salva". Mantenha `--with keyring` no comando (ou use o extra `keyring`).
 

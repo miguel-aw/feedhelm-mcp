@@ -4,10 +4,10 @@ Rules: the command is always an ABSOLUTE path (GUI apps such as Claude Desktop d
 inherit the shell PATH), and an entry never has an `env` block (the server reads its
 credentials itself; nothing secret ever goes into a client config).
 
-The `uvx --from feedhelm-mcp` form cannot be tested live until the owner publishes
-the package (flip PACKAGE_PUBLISHED then). Until then the python-module form is
-the fallback. Executable order: (1) an installed `feedhelm`; (2) uvx, only once the
-package is published; (3) the python module of the running interpreter.
+The package is on PyPI (0.1.0 was published 2026-11-28), so the `uvx --from feedhelm-mcp`
+form is a real choice. Executable order: (1) an installed `feedhelm`; (2) uvx; (3) the python
+module of the running interpreter, for people who built the wheel or run from source and have
+no uvx.
 """
 
 from collections.abc import Callable
@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath, PureWindowsPath
 from typing import Any, Final, Literal
 
-PACKAGE_PUBLISHED: Final[bool] = False
+PACKAGE_PUBLISHED: Final[bool] = True
 
 DISTRIBUTION: Final = "feedhelm-mcp"
 COMMAND: Final = "feedhelm"
@@ -80,7 +80,7 @@ def runner_program(choice: ExecutableChoice, platform: str = "linux") -> tuple[s
     """The command line of one runner pass, from the same executable choice as the server entry.
 
     An installed `feedhelm` is preferred. The uvx form resolves the package on every run, so it is
-    only chosen once the package is published (see PACKAGE_PUBLISHED); the python-module form depends
+    only chosen when the package is published (see PACKAGE_PUBLISHED); the python-module form depends
     on the interpreter path staying valid. Every path must be absolute: the OS has no shell PATH.
     """
     _require_absolute(choice.path, platform)

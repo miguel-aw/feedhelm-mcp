@@ -149,9 +149,7 @@ async def test_happy_path_runs_in_order_and_persists_once() -> None:
 
 
 async def test_same_executable_goes_to_both_clients() -> None:
-    ports = make_ports(
-        happy(), env=FakeEnvironment(which_table={"claude": "/usr/bin/claude", "uvx": "/opt/uvx"})
-    )
+    ports = make_ports(happy(), env=FakeEnvironment(which_table={"claude": "/usr/bin/claude"}))
     await run_setup(ports, make_choices())
     runner = ports.runner
     assert isinstance(runner, ScriptedRunner)

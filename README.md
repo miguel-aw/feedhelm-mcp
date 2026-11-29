@@ -9,7 +9,7 @@ Unofficial MCP server for Instagram professional accounts, using the Instagram G
 
 ## Status
 
-Early development, version 0.1.0, **not published on PyPI yet** (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
+Early development, version 0.1.1, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
 
 ## What it does
 
@@ -24,7 +24,7 @@ The assistant **never sees your access token or app secret**: the server reads t
 
 ## Install
 
-The package is not on PyPI yet, so install it from a copy of the source code or from a wheel you build yourself. The [install guide](docs/en/install.md) shows both ways, step by step, for people who do not code. You need Python 3.12 or newer, which the tool called uv installs for you.
+The package is on PyPI as `feedhelm-mcp`, so with uv installed you can run it without downloading anything by hand: `uvx --with keyring --from feedhelm-mcp feedhelm setup`. If you prefer, you can still install from a copy of the source code or from a wheel you build yourself. The [install guide](docs/en/install.md) shows every way, step by step, for people who do not code. You need Python 3.12 or newer, which the tool called uv installs for you.
 
 ## Guided setup
 
@@ -110,13 +110,7 @@ Messages follow your computer's language (English or Brazilian Portuguese). Forc
 
 The server speaks MCP over stdio, so any MCP app can launch it. These steps are for **Claude Code** and **Claude Desktop**. Do the "Check your connection" steps above first, so the server can find your token.
 
-**Why the snippets use `--from`.** The command (`feedhelm`) and the package (`feedhelm-mcp`) have different names, so never run `uvx` with only the name `feedhelm`: it asks PyPI for a package called `feedhelm`, which is not this project and could be someone else's code. This project's package name is `feedhelm-mcp`. It is not published yet, so until it is, replace `feedhelm-mcp` in the snippets below with the path of a wheel you built yourself:
-
-```
-uv build --wheel
-```
-
-The wheel appears in `dist/` (for example `/ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.0-py3-none-any.whl`).
+**Why the snippets use `--from`.** The command (`feedhelm`) and the package (`feedhelm-mcp`) have different names, so never run `uvx` with only the name `feedhelm`: it asks PyPI for a package called `feedhelm`, which is not this project and could be someone else's code. This project's package name is `feedhelm-mcp`. It is on PyPI, so the snippets below work as written. If you build the wheel yourself instead (`uv build --wheel`), replace `feedhelm-mcp` in the snippets with the path of the file in `dist/` (for example `/ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.1-py3-none-any.whl`).
 
 **Why `--with keyring`.** `uvx` runs the server in its own isolated environment, which does not include the `keyring` package. Without it the server cannot see a token saved in your system keychain and reports "No access token is saved yet". Keep `--with keyring` in the command (or use the `keyring` extra).
 

@@ -4,7 +4,7 @@
 
 This page gets the tool onto your computer. It takes about ten minutes. You do not need to know how to code, but you will type a few commands into a terminal window (on a Mac: the app called Terminal).
 
-**Honest status:** the package is not on PyPI yet, so you cannot install it with a single `uvx` line today. Until it is published, you install it from a copy of the source code or from a wheel file (a single installable file) that you build yourself. Both ways are below.
+**Status:** the package is on PyPI as `feedhelm-mcp` (first release 2026-11-28), so you can run it with a single `uvx` line once uv is installed. You can also install it as a permanent command, or build it yourself from a copy of the source code or from a wheel file (a single installable file). All ways are below.
 
 ## Requirements
 
@@ -24,20 +24,27 @@ uv --version
 
 Pick one way.
 
-**Way 1: from a copy of the source code.** Download or clone the project to a folder, then install it from that folder. `/ABSOLUTE/PATH/TO/feedhelm-mcp` stands for the full path of the folder.
+**Way 1: from PyPI (recommended).** Nothing to download by hand. Either run it on demand with `uvx`, or install the `feedhelm` command once:
+
+```bash
+uvx --with keyring --from feedhelm-mcp feedhelm setup
+uv tool install --with keyring feedhelm-mcp
+```
+
+**Way 2: from a copy of the source code.** Download or clone the project to a folder, then install it from that folder. `/ABSOLUTE/PATH/TO/feedhelm-mcp` stands for the full path of the folder.
 
 ```bash
 uv tool install /ABSOLUTE/PATH/TO/feedhelm-mcp
 ```
 
-**Way 2: from a wheel.** Inside the project folder, build the wheel, then install the file it creates in the `dist` folder.
+**Way 3: from a wheel.** Inside the project folder, build the wheel, then install the file it creates in the `dist` folder.
 
 ```bash
 uv build --wheel
-uv tool install /ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.0-py3-none-any.whl
+uv tool install /ABSOLUTE/PATH/TO/dist/feedhelm_mcp-0.1.1-py3-none-any.whl
 ```
 
-Both ways install a command called `feedhelm`. The name of the package is `feedhelm-mcp`; the bare name `feedhelm` is not this project's package, so never install by that name.
+Ways 1 (the `uv tool install` line), 2 and 3 install a command called `feedhelm`. The name of the package is `feedhelm-mcp`; the bare name `feedhelm` is not this project's package, so never install by that name.
 
 ## Check it works
 

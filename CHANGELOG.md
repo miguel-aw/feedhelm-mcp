@@ -4,6 +4,12 @@ All notable changes to this project are written here. The format follows [Keep a
 
 Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 
+## [0.1.1] - 2026-11-29
+
+### Changed
+
+- **First release on PyPI; docs and setup now use the published package.** The package `feedhelm-mcp` (0.1.0 went up on 2026-11-28) can be run with `uvx --with keyring --from feedhelm-mcp feedhelm ...`. `feedhelm setup` now writes the `uvx` form into the Claude config when no installed `feedhelm` command is found (it used to fall back to the Python module of the running interpreter), and falls back to the Python module only when `uvx` is missing. The README, install guide, Connect to Claude guide and the `feedhelm-connect` bundle (English and pt-BR) no longer say the package is unpublished; building a wheel or installing from source stays documented as an alternative. No tool behavior changed. Unofficial project, not affiliated with Meta.
+
 ## [Unreleased]
 
 ### Changed
@@ -25,9 +31,9 @@ Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platfo
 - **Blind credential handoff in the `feedhelm-connect` guide.** While a secret may be on screen the assistant takes no screenshot and reads no page; the person clicks Copy and the assistant runs the command. Documents the honest limit and says a secret that reaches the conversation is burned.
 - **Meta setup lessons from a live session (2026-11-21)**, in both languages. Anything not tried is marked UNVERIFIED.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-11-28
 
-First version. Nothing has been published yet. Many tools have a dated live test (2026-11-21 to 2026-11-27, one account, Facebook Login): publishing an image and a carousel, scheduling, listing, rescheduling and cancelling, reading, replying to, hiding and deleting comments, and the level 1 automatic replies. Everything marked EXPERIMENTAL below, and anything not in the matrix, is built and covered by tests against a fake Graph API, but was never tried live. The [verified matrix](docs/VERIFIED.md) is the honest record.
+First version, the first release on PyPI. Many tools have a dated live test (2026-11-21 to 2026-11-27, one account, Facebook Login): publishing an image and a carousel, scheduling, listing, rescheduling and cancelling, reading, replying to, hiding and deleting comments, and the level 1 automatic replies. Everything marked EXPERIMENTAL below, and anything not in the matrix, is built and covered by tests against a fake Graph API, but was never tried live. The [verified matrix](docs/VERIFIED.md) is the honest record.
 
 ### Added
 

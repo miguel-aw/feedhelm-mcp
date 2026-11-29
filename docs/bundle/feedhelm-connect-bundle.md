@@ -32,7 +32,7 @@ Paste this whole file into a conversation with Claude (Claude Code or Claude Des
 
 ## Install (the person runs these)
 
-- The package is not published yet; this is a placeholder until the release:
+- The package is on PyPI. Run this in a normal terminal (needs uv installed):
 - uvx --with keyring --from feedhelm-mcp feedhelm setup
 - If it is already installed: feedhelm setup
 

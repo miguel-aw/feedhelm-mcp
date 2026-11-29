@@ -26,7 +26,7 @@ Faça nesta ordem. Feche o Claude antes.
 
 1. **Pare o ajudante antigo (só se você instalou).** Rode `instagram-mcp runner uninstall` com a versão antiga ou, se ela já sumiu, no Terminal:
    `launchctl bootout gui/$(id -u)/local.instagram-mcp.runner` e depois apague `~/Library/LaunchAgents/local.instagram-mcp.runner.plist`.
-2. **Instale a versão nova** a partir de um wheel que você mesmo gera, como no [guia de instalação](install.md). Ela traz o comando `feedhelm`.
+2. **Instale a versão nova** pelo PyPI (ou de um wheel que você mesmo gera), como no [guia de instalação](install.md). Ela traz o comando `feedhelm`.
 3. **Mova as pastas.** No Terminal:
    `mv ~/.config/instagram-mcp ~/.config/feedhelm`
    `mv ~/.local/state/instagram-mcp ~/.local/state/feedhelm`
