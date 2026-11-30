@@ -283,12 +283,12 @@ def test_interactive_run_end_to_end(
 ) -> None:
     keys_in_env(monkeypatch, meta_like_canary, canary)
     graph_ok(fake_graph)
-    # language 1 (pt-BR), skill yes, four capabilities no, approval default, two ids kept
-    keys = install(answers=["1", "s", "n", "n", "n", "n", "", "", ""])
+    # language 1 (pt-BR), skill yes, four capabilities no, approval default, two ids kept, media no
+    keys = install(answers=["1", "s", "n", "n", "n", "n", "", "", "", "n"])
     code = cli_main.main(["setup", "--env-file", str(env_file)])
     out = capsys.readouterr().out
     assert code == 0, out
-    assert keys.used == 9
+    assert keys.used == 10
     assert "example_account" in out
     assert (home / ".claude" / "skills" / "feedhelm-connect" / "SKILL.md").is_file()
     config = (Path(os.environ["XDG_CONFIG_HOME"]) / "feedhelm" / "config.toml").read_text()
@@ -310,12 +310,12 @@ def test_one_yes_installs_the_runner_with_the_real_installer_over_fakes(
 ) -> None:
     keys_in_env(monkeypatch, meta_like_canary, canary)
     graph_ok(fake_graph)
-    # language, skill yes, publish yes + 3 no, approval, time zone, 2 ids kept, helper yes
-    keys = install(answers=["1", "s", "s", "n", "n", "n", "", "", "", "", "s"])
+    # language, skill yes, publish yes + 3 no, approval, time zone, 2 ids kept, helper yes, media no
+    keys = install(answers=["1", "s", "s", "n", "n", "n", "", "", "", "", "s", "n"])
     code = cli_main.main(["setup", "--env-file", str(env_file)])
     out = capsys.readouterr().out
     assert code == 0, out
-    assert keys.used == 11
+    assert keys.used == 12
     plist = home / "Library" / "LaunchAgents" / "local.feedhelm.runner.plist"
     assert plist.is_file()
     verbs = [c[1] for c in runner.calls if c[0] == "/bin/launchctl"]

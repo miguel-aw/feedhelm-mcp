@@ -34,6 +34,7 @@ from feedhelm_mcp.setup.core.steps_local import (
     step_prerequisites,
     step_timezone,
 )
+from feedhelm_mcp.setup.core.steps_media import step_media
 from feedhelm_mcp.setup.core.steps_network import (
     DoctorFn,
     SelectInstaller,
@@ -69,6 +70,8 @@ class Ports:
     doctor_fn: DoctorFn
     select_installer: SelectInstaller = select_runner_installer
     select_autoreply: SelectEnabler = select_autoreply_enabler
+    # Presence of the five media storage values by `credentials set` name; None = stage not offered.
+    media_presence: Callable[[], Mapping[str, bool]] | None = None
 
 
 @dataclass(frozen=True)
@@ -234,6 +237,14 @@ def _autoreply_step(ports: Ports, choices: SetupChoices, results: list[StepResul
     )
 
 
+def _media_step(ports: Ports, choices: SetupChoices) -> StepResult | None:
+    """The optional media storage stage, after the Meta stage; only when the shell supplies presence."""
+    if ports.media_presence is None:
+        return None
+    consent = _consent(ports, choices, "setup.media.question", default=False)
+    return step_media(ports.media_presence(), assume_yes=choices.assume_yes, consent=consent)
+
+
 async def _network(ports: Ports, choices: SetupChoices, blocked: bool, results: list[StepResult]) -> bool:
     """Verify and doctor, once each. Returns True when Meta reported the account lock."""
     if blocked or choices.dry_run:
@@ -258,4 +269,6 @@ async def run_setup(ports: Ports, choices: SetupChoices) -> RunOutcome:
         autoreply = _autoreply_step(ports, choices, results)
         if autoreply is not None:
             results.append(autoreply)
+        if not blocked and (media := _media_step(ports, choices)) is not None:
+            results.append(media)
     return _finish(ports, results, stop_before_network=blocked, stop_all=locked)

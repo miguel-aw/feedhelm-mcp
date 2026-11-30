@@ -4,6 +4,12 @@ All notable changes to this project are written here. The format follows [Keep a
 
 Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 
+## [0.1.3] - 2026-11-30
+
+### Added
+
+- **Optional media storage stage in the guided setup (planned, not verified live).** `feedhelm setup` now offers, after the Meta stage, an optional step for the bucket that publishing from local files needs: it says honestly that Cloudflare R2 has a free tier but charges above it, has no spending cap of its own and may ask for a card, asks once (default no), and when declined or unattended says that media storage is not configured and publishing from public links still works. If only some of the five values are saved, setup names the missing `credentials set` commands. The `feedhelm-connect` guide (and the one-file bundle) gained a `media-storage` reference that walks R2 step by step with stops at every login, card, public-access confirmation word and key screen, and saves the keys only through the blind `--from-clipboard` hand-off. New EN and pt-BR page `media-storage`, linked from the setup guide, install guide and README. The practice run (`credentials rehearse`) does not include this stage. The steps follow Cloudflare's English documentation and the owner's live use of R2; the guided stage was not tried with a non-technical person and the Portuguese dashboard menu names were not checked.
+
 ## [0.1.2] - 2026-11-30
 
 ### Added
@@ -25,6 +31,9 @@ Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platfo
 - **First release on PyPI; docs and setup now use the published package.** The package `feedhelm-mcp` (0.1.0 went up on 2026-11-28) can be run with `uvx --with keyring --from feedhelm-mcp feedhelm ...`. `feedhelm setup` now writes the `uvx` form into the Claude config when no installed `feedhelm` command is found (it used to fall back to the Python module of the running interpreter), and falls back to the Python module only when `uvx` is missing. The README, install guide, Connect to Claude guide and the `feedhelm-connect` bundle (English and pt-BR) no longer say the package is unpublished; building a wheel or installing from source stays documented as an alternative. No tool behavior changed. Unofficial project, not affiliated with Meta.
 
 ## [Unreleased]
+
+### Added
+
 
 ### Changed
 

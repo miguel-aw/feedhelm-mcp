@@ -52,7 +52,8 @@ Follow these in order. Read a reference file only when you reach its step.
 1. Browser rules and preflight: `references/chrome-setup.md`. Load the browser tools, open NEW tabs, take a screenshot before and after each click, and let the person log in.
 2. The Meta, Instagram and Facebook steps in order: `references/meta-setup.md`. Account type check, Page, Business portfolio, one app, Tester role, token by the person.
 3. Saving the credentials: `references/secrets.md`. The hand-off to the hidden-prompt command, the non-secret values you may collect, and the final checks.
-4. When something goes wrong (a pause at Meta, an odd result): `references/troubleshooting.md`.
+4. OPTIONAL, after the Meta stage: media storage, your own Cloudflare R2 bucket, needed only to publish pictures and videos from files on the person's computer (publishing from public links works without it): `references/media-storage.md`. Offer it honestly (free tier, no spending cap, may ask for a card), let the person decide, and never start it without a yes.
+5. When something goes wrong (a pause at Meta, an odd result): `references/troubleshooting.md`.
 
 Screens at Meta, Instagram and Facebook change often and the click paths in these files were reconstructed from notes, not verified live on today's screens. Trust the screen over the text: if a screen differs, describe what you see to the person, say so plainly and ask before going on.
 
@@ -73,6 +74,7 @@ Meta can pause a developer account that does many creating actions in a short ti
 4. The person generates the token and reveals the app secret (with their own password).
 5. Both are saved with the blind clipboard hand-off (the person clicks Copy, you run the command without looking), or by the person at the hidden prompt. Rehearse with the fake token first.
 6. Verify and doctor.
+7. Optional: media storage (`references/media-storage.md`), only if the person wants to publish from files; keys go through the same blind hand-off, then `feedhelm doctor`.
 
 Do not announce all of this at once. Say the next step only, finish it, then move on.
 
@@ -93,3 +95,5 @@ When the person has the token and app secret ready, tell them to open a normal t
 - `feedhelm credentials set app-secret`
 
 Or, when the person has copied the value, use the blind hand-off in `references/secrets.md` (`feedhelm credentials set token --from-clipboard`). Then they run `feedhelm verify` and `feedhelm doctor`, or `feedhelm setup` to finish everything in one go. You only ever see the plain-language result, never the values. If a token or secret appears in the conversation anyway, stop, tell the person to rotate it (generate a new token, or reset the app secret) and treat the old one as burned.
+
+If the person chose the optional media storage stage, it is finished with `feedhelm doctor`, read only through its masked result. This stage was written from Cloudflare's English documentation and the owner's own live use; it was not tried end to end with a non-technical person, so do not call it verified.

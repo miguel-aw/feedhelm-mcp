@@ -24,6 +24,7 @@ class StepId(StrEnum):
     DOCTOR = "doctor"
     RUNNER = "runner"
     AUTOREPLY = "autoreply"
+    MEDIA = "media"
     SUMMARY = "summary"
 
 

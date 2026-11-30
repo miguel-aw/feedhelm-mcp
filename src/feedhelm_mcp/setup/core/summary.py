@@ -79,6 +79,8 @@ def _attention(results: Sequence[StepResult]) -> list[SummaryLine]:
     for result in results:
         if result.outcome in PROBLEMS:
             lines.append(_line(NEEDS_ATTENTION, result.message_key, _with_fix(result)))
+        if result.step is StepId.MEDIA and result.message_key == "setup.media.not_configured":
+            lines.append(_line(NEEDS_ATTENTION, "setup.summary.media.not_configured"))
         hint = result.fields.get("hint_key")
         if isinstance(hint, str):
             lines.append(_line(NEEDS_ATTENTION, hint))

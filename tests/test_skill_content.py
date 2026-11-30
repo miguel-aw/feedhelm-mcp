@@ -257,3 +257,53 @@ def test_skill_md_index_lists_second_half_and_keeps_rules() -> None:
     assert "references/meta-setup.md" in text
     assert "references/troubleshooting.md" in text
     assert "never type" in head()
+
+
+def media_storage() -> str:
+    return skill_text()["references/media-storage.md"]
+
+
+def test_media_storage_stage_is_indexed_optional_and_honest() -> None:
+    index = skill_md().lower()
+    assert "references/media-storage.md" in index
+    assert "optional" in index and "no spending cap" in index
+    text = media_storage().lower()
+    for phrase in (
+        "optional",
+        "free tier",
+        "no spending cap",
+        "payment card",
+        "explicit yes",
+        "r2.dev",
+        "type a confirmation word",
+        "object read and write",
+        "only once",
+        "not tried end to end",
+        "portuguese dashboard menu names were not checked",
+    ):
+        assert phrase in text, phrase
+
+
+def test_media_storage_keys_use_the_blind_hand_off_only() -> None:
+    text = media_storage()
+    for command in (
+        "feedhelm credentials set s3-access-key-id --from-clipboard",
+        "feedhelm credentials set s3-secret-access-key --from-clipboard",
+        "feedhelm credentials set s3-bucket --from-clipboard",
+        "feedhelm credentials set media-base-url --from-clipboard",
+        "feedhelm credentials set s3-endpoint --from-clipboard",
+        "feedhelm doctor",
+    ):
+        assert command in text, command
+    lowered = text.lower()
+    for phrase in ("read_page", "get_page_text", "never read, print or repeat a key", "masked"):
+        assert phrase in lowered, phrase
+    assert "do not call screenshot" in lowered
+
+
+def test_media_storage_uses_placeholders_and_is_not_claimed_verified() -> None:
+    text = media_storage()
+    for placeholder in ("<bucket_name>", "<account_id>", "<public_url>"):
+        assert placeholder in text
+    assert "was NOT tried end to end" in text
+    assert "does NOT include this stage" in text

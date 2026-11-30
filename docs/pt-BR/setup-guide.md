@@ -105,6 +105,10 @@ feedhelm doctor
 
 O seu `<app_id>` e o id do seu usuário no Instagram não são secretos; a configuração pede quando precisar.
 
+## Armazenamento de mídia (opcional)
+
+Para publicar a partir de arquivos do seu computador você também precisa de um bucket de armazenamento seu, que a configuração guiada pode criar com você. É opcional (links públicos funcionam sem ele) e pode custar dinheiro acima da faixa grátis da Cloudflare. Leia antes o [guia de armazenamento de mídia](media-storage.md).
+
 ## App Review e modo de desenvolvimento
 
 O seu app fica em **modo de desenvolvimento**. Isso basta para a sua própria conta. Ele só funciona para contas que têm uma função (administrador, desenvolvedor ou testador) no seu próprio app. Contas que não são suas, sem função no seu app, precisam do **App Review da Meta**: a Meta tem de aprovar as permissões antes. O App Review não faz parte desta configuração, e quem responde às regras da Meta pela sua conta é você.

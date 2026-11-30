@@ -14,6 +14,7 @@ from typing import Any, Final
 
 from feedhelm_mcp.autoreply.store import StoreLimits
 from feedhelm_mcp.cli import runtime
+from feedhelm_mcp.cli.credentials import SECRET_NAMES
 from feedhelm_mcp.cli.output import emit
 from feedhelm_mcp.cli.prompt import PromptUnavailable
 from feedhelm_mcp.config.paths import config_dir, state_dir
@@ -39,6 +40,7 @@ from feedhelm_mcp.setup.core.ports import Clock, CommandRunner, Environment, Fs
 from feedhelm_mcp.setup.core.runner_hook import RunnerInstaller, select_runner_installer
 from feedhelm_mcp.setup.core.state import SetupState
 from feedhelm_mcp.setup.core.steps_autoreply import SelectEnabler
+from feedhelm_mcp.setup.core.steps_media import MEDIA_COMMANDS
 from feedhelm_mcp.setup.core.steps_network import SelectInstaller
 from feedhelm_mcp.setup.render import render_results
 from feedhelm_mcp.setup.skill_files import load_skill_files
@@ -140,6 +142,9 @@ def _build_ports(
             "app_secret": _present(provider.presence("app_secret")),
         }
 
+    def media_presence() -> Mapping[str, bool]:
+        return {name: _present(provider.presence(SECRET_NAMES[name])) for name in MEDIA_COMMANDS}
+
     provider.presence("access_token")  # fills in the keychain status shown by the prerequisites
     verify, doctor = _services(args, redactor)
     return Ports(
@@ -160,6 +165,7 @@ def _build_ports(
         doctor_fn=doctor,
         select_installer=installer_selector(adapters),
         select_autoreply=autoreply_selector(ctx, adapters),
+        media_presence=media_presence,
     )
 
 

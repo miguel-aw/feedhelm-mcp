@@ -105,6 +105,10 @@ feedhelm doctor
 
 Your `<app_id>` and your Instagram user id are not secret; the setup asks for them when needed.
 
+## Media storage (optional)
+
+To publish from files on your computer you also need a storage bucket of your own, which the guided setup can create with you. It is optional (public links work without it), and it can cost money above Cloudflare's free tier. Read the [media storage guide](media-storage.md) first.
+
 ## App Review and development mode
 
 Your app stays in **development mode**. That is enough for your own account. It only works for accounts that have a role (admin, developer or tester) on your own app. Accounts that are not yours, with no role on your app, need **Meta App Review**: Meta must approve the permissions first. App Review is not part of this setup, and you are the one who answers to Meta's rules for your account.

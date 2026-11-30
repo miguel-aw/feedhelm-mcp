@@ -3297,6 +3297,58 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "en": "I could not turn on automatic comment replies. Nothing else was changed.",
         "pt-BR": "Não consegui ligar as respostas automáticas aos comentários. Nada mais foi alterado.",
     },
+    "setup.media.question": {
+        "en": "Set up media storage now? It is only needed to publish pictures and videos from files on "
+        "your computer; publishing from public links works without it. It uses your own Cloudflare R2 "
+        "bucket: R2 has a free tier (10 GB, monthly operation limits, free downloads), but it charges "
+        "for use above it, has no spending cap of its own and may ask for a payment card. You decide.",
+        "pt-BR": "Configurar o armazenamento de mídia agora? Só é preciso para publicar fotos e vídeos "
+        "a partir de arquivos do seu computador; publicar a partir de links públicos funciona sem ele. "
+        "Usa o seu próprio bucket do Cloudflare R2: o R2 tem uma faixa grátis (10 GB, limites mensais de "
+        "operações, downloads grátis), mas cobra o que passar dela, não tem teto de gasto próprio e pode "
+        "pedir um cartão de pagamento. Quem decide é você.",
+    },
+    "setup.media.configured": {
+        "en": "Media storage: all five values are saved. Run feedhelm doctor to check them.",
+        "pt-BR": "Armazenamento de mídia: os cinco valores estão salvos. Rode feedhelm doctor para conferir.",
+    },
+    "setup.media.not_configured": {
+        "en": "Media storage is not configured. Publishing from public links still works. You can set "
+        "it up later with the media storage stage of the guide.",
+        "pt-BR": "O armazenamento de mídia não está configurado. Publicar a partir de links públicos "
+        "continua funcionando. Você pode configurar depois, na etapa de armazenamento de mídia do guia.",
+    },
+    "setup.media.guide": {
+        "en": "Media storage: ask Claude to continue with the media storage stage of the feedhelm-connect "
+        "guide (or follow docs/en/media-storage.md yourself). It creates the bucket with you, you "
+        "copy each key yourself and it is saved with feedhelm credentials set <name> --from-clipboard "
+        "for each of the five values (the guide lists them). The free "
+        "r2.dev address is for development only and has limits; a custom domain is better later. "
+        "Nothing was changed.",
+        "pt-BR": "Armazenamento de mídia: peça ao Claude para seguir com a etapa de armazenamento de "
+        "mídia do guia feedhelm-connect (ou siga docs/pt-BR/media-storage.md você mesmo). Ele cria o "
+        "bucket com você, você copia cada chave com as próprias mãos e ela é salva com feedhelm "
+        "credentials set <nome> --from-clipboard para cada um dos cinco valores (o guia lista todos). "
+        "O endereço grátis r2.dev serve só para desenvolvimento e tem "
+        "limites; um domínio próprio é melhor depois. Nada foi alterado.",
+    },
+    "setup.media.partial": {
+        "en": "Media storage is only partly saved. Still missing: {missing}",
+        "pt-BR": "O armazenamento de mídia está salvo só em parte. Ainda falta: {missing}",
+    },
+    "setup.media.fix.partial": {
+        "en": "In your own terminal run 'feedhelm credentials set <name>' (or add --from-clipboard after "
+        "copying the value) for each missing one, then run feedhelm doctor.",
+        "pt-BR": "No seu próprio terminal rode 'feedhelm credentials set <nome>' (ou acrescente "
+        "--from-clipboard depois de copiar o valor) para cada um que falta, e depois rode feedhelm "
+        "doctor.",
+    },
+    "setup.summary.media.not_configured": {
+        "en": "Media storage is not configured: publishing from files on your computer is off, "
+        "publishing from public links works.",
+        "pt-BR": "O armazenamento de mídia não está configurado: publicar a partir de arquivos do seu "
+        "computador está desligado, publicar a partir de links públicos funciona.",
+    },
     "autoreply.cli.needs_terminal": {
         "en": "I need to ask you first, but this is not an interactive terminal. Run the command in your "
         "own terminal, or add --yes if you are sure.",

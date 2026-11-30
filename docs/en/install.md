@@ -31,7 +31,7 @@ uvx --with keyring --from feedhelm-mcp feedhelm setup
 uv tool install --with keyring feedhelm-mcp
 ```
 
-Files from your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`) also need the optional upload add-on and your own storage bucket. For that, replace `feedhelm-mcp` with `'feedhelm-mcp[s3]'` in the commands above (for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`). If you only publish from public links, the plain form is enough, and `feedhelm doctor` tells you when the add-on is missing.
+Files from your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`) also need the optional upload add-on and your own storage bucket. For that, replace `feedhelm-mcp` with `'feedhelm-mcp[s3]'` in the commands above (for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`). If you only publish from public links, the plain form is enough, and `feedhelm doctor` tells you when the add-on is missing. The guided setup can create that bucket with you; see [media storage](media-storage.md) (optional, may cost money above the free tier).
 
 **Way 2: from a copy of the source code.** Download or clone the project to a folder, then install it from that folder. `/ABSOLUTE/PATH/TO/feedhelm-mcp` stands for the full path of the folder.
 
