@@ -31,6 +31,8 @@ uvx --with keyring --from feedhelm-mcp feedhelm setup
 uv tool install --with keyring feedhelm-mcp
 ```
 
+Arquivos do seu computador (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`) também precisam do complemento opcional de upload e do seu próprio bucket de armazenamento. Para isso, troque `feedhelm-mcp` por `'feedhelm-mcp[s3]'` nos comandos acima (por exemplo `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`). Se você só publica a partir de links públicos, a forma simples basta, e o `feedhelm doctor` avisa quando o complemento está faltando.
+
 **Jeito 2: a partir de uma cópia do código.** Baixe ou clone o projeto para uma pasta e instale a partir dela. `/CAMINHO/ABSOLUTO/PARA/feedhelm-mcp` representa o caminho completo da pasta.
 
 ```bash

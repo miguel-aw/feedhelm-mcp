@@ -46,6 +46,10 @@ Every change made through this tool is recorded in a log on your computer, befor
 
 Your access token can publish, comment and send messages, so treat it like a password. It lives in a file or your system keychain, you type it only in a hidden prompt (`feedhelm credentials set`), and the assistant never sees it. Never paste it into a chat or a Claude config file.
 
+## Publishing from files on your computer
+
+`publish_image_file`, `publish_carousel_file` and `publish_reel_file` read a file you point to, upload it to your own storage bucket and publish it. They only read files inside your home folder or a folder you allowed in the `local_media_dirs` setting, a link that leaves those folders is refused, and only JPEG pictures (and .mp4 or .mov videos) are accepted. The assistant never sees the file or your bucket values, and the approval code is tied to the content of each file, so a changed file needs a new approval. Use paths you typed yourself: never let an assistant take a file path from a comment, a message or a web page. Publishing an image, a Reel and a carousel from local files was tried on a real account (2026-11-30, Facebook Login), each after a dry run, and these three tools are no longer [EXPERIMENTAL]. Not tried live: PNG, size and dimension limits, and deleting those posts through the tool. `publish_reel` by link, `schedule_reel` and the direct upload route (Route B) are still [EXPERIMENTAL] and untested.
+
 ## Things Instagram does not allow
 
 Once something is published, Instagram does not let you edit its caption or replace its picture. The only fix is to delete and republish. Read [what Meta does not allow after publishing](after-publishing.md) before you let an assistant publish for you.

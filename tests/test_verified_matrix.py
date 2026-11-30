@@ -50,6 +50,12 @@ PHASE8_LIVE = {
     "cancel_scheduled": "2026-11-25",
     "reschedule_scheduled": "2026-11-25",
 }
+# File-publish tools verified live on 2026-11-30 (dry run first, then one real call each).
+FILE_PUBLISH_LIVE = {
+    "publish_image_file": "2026-11-30",
+    "publish_reel_file": "2026-11-30",
+    "publish_carousel_file": "2026-11-30",
+}
 PHASE7_TOOLS = frozenset(
     {
         "list_comments",
@@ -98,7 +104,7 @@ def tie_problems(flags: dict[str, bool]) -> list[str]:
 
 def test_every_listed_tool_has_exactly_one_row_and_no_row_is_stale() -> None:
     flags = listed_tools()
-    assert len(flags) == 32
+    assert len(flags) == 34
     tools = [row.tool for row in VERIFIED_MATRIX]
     assert len(tools) == len(set(tools)) and tools == sorted(tools)
     assert set(tools) == set(flags)
@@ -150,9 +156,9 @@ def test_grandfathered_set_is_frozen_and_honest() -> None:
 def test_only_the_live_tried_tools_are_verified_so_far() -> None:
     assert {r.tool for r in VERIFIED_MATRIX if is_verified(r)} == LIVE_VERIFIED | set(PHASE7_LIVE) | set(
         PHASE8_LIVE
-    )
+    ) | set(FILE_PUBLISH_LIVE)
     assert row_for("publish_carousel").date == "2026-11-26" and row_for("list_media").date == "2026-11-21"
-    for name, date in {**PHASE7_LIVE, **PHASE8_LIVE}.items():
+    for name, date in {**PHASE7_LIVE, **PHASE8_LIVE, **FILE_PUBLISH_LIVE}.items():
         assert (row_for(name).date, row_for(name).login_path) == (date, "facebook_login")
     for name in LIVE_VERIFIED:
         row = row_for(name)
@@ -193,6 +199,9 @@ def test_notes_exist_in_both_languages_and_the_prefix_is_accepted() -> None:
         "verified.note_app_role_only",
         "verified.note_not_tested",
         "verified.note_live_publish_image",
+        "verified.note_live_publish_image_file",
+        "verified.note_live_publish_reel_file",
+        "verified.note_live_publish_carousel_file",
         "verified.note_live_verify_account",
         "verified.note_live_list_media",
         "verified.note_live_list_comments",

@@ -192,6 +192,8 @@ WRITE_TOOLS = (
     "continue_publish",
     "publish_reel",
     "publish_reel_file",
+    "publish_image_file",
+    "publish_carousel_file",
     "delete_media",
     "set_comments_enabled",
     "reply_to_comment",
@@ -201,7 +203,6 @@ WRITE_TOOLS = (
 )
 EXPERIMENTAL_WRITE_TOOLS = (
     "publish_reel",
-    "publish_reel_file",
     "delete_media",
     "set_comments_enabled",
     "send_dm_reply",
@@ -242,6 +243,14 @@ def test_experimental_write_tools_carry_the_label_in_each_table_row() -> None:
             rows = [line for line in text.splitlines() if line.startswith(f"| `{name}`")]
             assert len(rows) == 1, f"{rel}: {name}"
             assert "[EXPERIMENTAL]" in rows[0], f"{rel}: {name}"
+
+
+def test_file_publish_tools_verified_live_carry_no_label_in_each_table_row() -> None:
+    for name in ("publish_reel_file", "publish_image_file", "publish_carousel_file"):
+        for rel, text in READMES.items():
+            rows = [line for line in text.splitlines() if line.startswith(f"| `{name}`")]
+            assert len(rows) == 1, f"{rel}: {name}"
+            assert "[EXPERIMENTAL]" not in rows[0], f"{rel}: {name}"
 
 
 def test_publishing_notes_in_both_languages() -> None:

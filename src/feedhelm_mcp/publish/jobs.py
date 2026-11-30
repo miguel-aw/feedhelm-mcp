@@ -164,7 +164,7 @@ class PublishJobs:
         return None if row is None else _record(tuple(row))
 
     def add_child(self, job_id: str, child_id: str) -> None:
-        self._guard(job_id, ("new",))
+        self._guard(job_id, ("new", "uploaded"))  # a local-file carousel uploads its pictures first
         row = self._db.execute("SELECT child_ids FROM publish_jobs WHERE job_id = ?", (job_id,)).fetchone()
         children = [*json.loads(row[0]), child_id]
         self._db.execute(

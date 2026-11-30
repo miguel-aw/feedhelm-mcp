@@ -31,6 +31,9 @@ NOTE_LIVE_LIST_SCHEDULED: Final = "verified.note_live_list_scheduled"
 NOTE_LIVE_CANCEL_SCHEDULED: Final = "verified.note_live_cancel_scheduled"
 NOTE_LIVE_RESCHEDULE_SCHEDULED: Final = "verified.note_live_reschedule_scheduled"
 NOTE_LIVE_PUBLISH_CAROUSEL: Final = "verified.note_live_publish_carousel"
+NOTE_LIVE_PUBLISH_IMAGE_FILE: Final = "verified.note_live_publish_image_file"
+NOTE_LIVE_PUBLISH_REEL_FILE: Final = "verified.note_live_publish_reel_file"
+NOTE_LIVE_PUBLISH_CAROUSEL_FILE: Final = "verified.note_live_publish_carousel_file"
 NOTE_LIVE_DELETE_COMMENT: Final = "verified.note_live_delete_comment"
 NOTE_LIVE_DELETE_MEDIA: Final = "verified.note_live_delete_media"
 
@@ -93,9 +96,20 @@ VERIFIED_MATRIX: Final[tuple[Verified, ...]] = (
     Verified("list_scheduled", True, "2026-11-24", "facebook_login", "works", NOTE_LIVE_LIST_SCHEDULED),
     Verified("mark_comment_handled", False, None, None, "not_tested", "verified.note_mark_comment_handled"),
     Verified("publish_carousel", True, "2026-11-26", "facebook_login", "works", NOTE_LIVE_PUBLISH_CAROUSEL),
+    Verified(
+        "publish_carousel_file",
+        True,
+        "2026-11-30",
+        "facebook_login",
+        "works",
+        NOTE_LIVE_PUBLISH_CAROUSEL_FILE,
+    ),
     Verified("publish_image", True, "2026-11-21", "facebook_login", "works", NOTE_LIVE_PUBLISH_IMAGE),
+    Verified(
+        "publish_image_file", True, "2026-11-30", "facebook_login", "works", NOTE_LIVE_PUBLISH_IMAGE_FILE
+    ),
     _not_tested("publish_reel"),
-    _not_tested("publish_reel_file"),
+    Verified("publish_reel_file", True, "2026-11-30", "facebook_login", "works", NOTE_LIVE_PUBLISH_REEL_FILE),
     _not_tested("read_conversation"),
     Verified("reply_to_comment", True, "2026-11-23", "facebook_login", "works", NOTE_LIVE_REPLY_TO_COMMENT),
     Verified(

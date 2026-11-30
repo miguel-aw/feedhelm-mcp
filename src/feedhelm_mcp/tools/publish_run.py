@@ -151,7 +151,7 @@ class PublishService:
     def _failure_text(self, request: PublishRequest, key: str, job_id: str) -> str:
         """The plain failure text; a local-file job that left a file behind also says so."""
         text = t(key, self._rt.lang)
-        if request.kind != "reel_file":
+        if request.kind not in ("reel_file", "image_file", "carousel_file"):
             return text
         job = self._deps.jobs.store().get(job_id)
         if key in PUBLIC_URL_PROBLEMS or (job is not None and job.object_key is not None):

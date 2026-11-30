@@ -95,7 +95,7 @@ async def test_tool_is_listed_only_with_the_capability_and_labelled(canary: str,
     tools = {t_.name: t_ for t_ in await rig.tools()}
     assert "publish_reel_file" in tools and "publish_reel_file" not in {t_.name for t_ in await off.tools()}
     tool = tools["publish_reel_file"]
-    assert EXPERIMENTAL_TITLE in (tool.title or "") and EXPERIMENTAL in (tool.description or "")
+    assert EXPERIMENTAL_TITLE not in (tool.title or "") and EXPERIMENTAL not in (tool.description or "")
     assert {"file_path", "is_ai_generated"} <= set(tool.input_schema["required"])
     assert "default" not in tool.input_schema["properties"]["is_ai_generated"]
     assert tool.input_schema["properties"]["file_path"]["maxLength"] == 1024
@@ -164,7 +164,12 @@ async def test_dry_run_shows_facts_destination_and_quota_with_no_upload(
     assert out["status"] == "dry_run"
     assert fields["duration_s"] == 10 and fields["width"] == 1080 and fields["height"] == 1920
     assert fields["fps"] == 30 and fields["video_codec"] and fields["audio"] != "none"
-    assert fields["size_mb"] >= 0 and fields["aspect"] and fields["warnings"] == [] and fields["not_checked"]
+    assert (
+        fields["size"].endswith(("bytes", "KB", "MB"))
+        and fields["aspect"]
+        and fields["warnings"] == []
+        and fields["not_checked"]
+    )
     assert fields["bucket_label"] == "your bucket"
     assert fields["key_pattern"] == "feedhelm/<random name chosen at upload>.mp4"
     assert fields["public_url"] == f"{REDACTED}/feedhelm/<random name chosen at upload>.mp4"

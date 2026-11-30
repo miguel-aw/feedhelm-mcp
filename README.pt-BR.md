@@ -9,7 +9,7 @@ Servidor MCP não oficial para contas profissionais do Instagram, usando a Insta
 
 ## Situação
 
-Em desenvolvimento, versão 0.1.1, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
+Em desenvolvimento, versão 0.1.2, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, publicar imagem, Reel e carrossel a partir de arquivos locais pelo seu próprio bucket, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
 
 ## O que ele faz
 
@@ -114,6 +114,8 @@ O servidor fala MCP por stdio, então qualquer app MCP consegue iniciá-lo. Este
 
 **Por que `--with keyring`.** O `uvx` roda o servidor num ambiente isolado, que não inclui o pacote `keyring`. Sem ele o servidor não enxerga o token salvo no chaveiro do sistema e diz "Ainda não há uma chave de acesso salva". Mantenha `--with keyring` no comando (ou use o extra `keyring`).
 
+**Arquivos do seu computador precisam do extra `s3`.** O comando simples acima basta para tudo que usa links públicos. Para publicar uma imagem, um carrossel ou um Reel a partir de um arquivo no seu computador (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`), o servidor também precisa do complemento opcional de upload e do seu próprio bucket de armazenamento (veja `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` no lugar de `--from feedhelm-mcp`, por exemplo `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Sem ele, o `feedhelm doctor` mostra um aviso sobre o armazenamento de mídia e a ferramenta responde que o complemento está faltando; nada é enviado.
+
 **Ache o seu `uvx`.** Os apps do Claude não usam o PATH do seu terminal, então informe o caminho completo. No macOS ou Linux rode `which uvx`; no Windows, `where uvx`. Abaixo, `/CAMINHO/ABSOLUTO/PARA/uvx` representa essa resposta.
 
 ### Claude Code
@@ -192,7 +194,9 @@ As ferramentas de publicar e desfazer não aparecem até você listá-las na con
 | `publish_carousel` | Publica um carrossel de 2 a 10 imagens ou vídeos | altera (capacidade `publish`) |
 | `continue_publish` | Termina uma publicação que ainda estava processando, pelo número do trabalho | altera (capacidade `publish`) |
 | `publish_reel` | Publica um Reel a partir de um link público de vídeo | altera, [EXPERIMENTAL] |
-| `publish_reel_file` | Publica um Reel a partir de um arquivo de vídeo no seu computador, pelo seu próprio bucket (a rota de envio direto vem desligada e é NÃO VERIFICADA) | altera, [EXPERIMENTAL] |
+| `publish_image_file` | Publica uma imagem JPEG a partir de um arquivo no seu computador, pelo seu próprio bucket | altera |
+| `publish_carousel_file` | Publica um carrossel de 2 a 10 imagens JPEG a partir de arquivos no seu computador, pelo seu próprio bucket | altera |
+| `publish_reel_file` | Publica um Reel a partir de um arquivo de vídeo no seu computador, pelo seu próprio bucket (a rota de envio direto vem desligada e é NÃO VERIFICADA) | altera |
 | `schedule_post` | Coloca na fila uma imagem ou um carrossel para ser publicado depois por um pequeno ajudante no seu Mac; o computador precisa estar ligado, acordado e com a sessão aberta nesse horário | altera |
 | `schedule_reel` | Coloca na fila um Reel (link de vídeo ou arquivo no seu computador) para ser publicado depois pelo mesmo ajudante | altera, [EXPERIMENTAL] |
 | `list_scheduled` | Responde "o que está agendado?" no seu horário local, conta uma vez o que saiu atrasado ou foi perdido e mostra como o ajudante está (nunca mostra o texto da legenda) | somente leitura |

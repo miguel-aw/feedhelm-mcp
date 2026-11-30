@@ -46,6 +46,10 @@ Toda alteração feita por esta ferramenta é gravada em um registro no seu comp
 
 Sua chave de acesso pode publicar, comentar e enviar mensagens, então trate-a como uma senha. Ela fica em um arquivo ou no chaveiro do sistema, você a digita só em um campo oculto (`feedhelm credentials set`) e o assistente nunca a vê. Nunca cole a chave em um chat nem em um arquivo de configuração do Claude.
 
+## Publicar a partir de arquivos do seu computador
+
+`publish_image_file`, `publish_carousel_file` e `publish_reel_file` leem um arquivo que você indicar, enviam para o seu próprio bucket de armazenamento e publicam. Só leem arquivos dentro da sua pasta pessoal ou de uma pasta que você permitiu na configuração `local_media_dirs`, um caminho que sai dessas pastas é recusado, e só são aceitas imagens JPEG (e vídeos .mp4 ou .mov). O assistente nunca vê o arquivo nem os dados do seu bucket, e o código de aprovação fica preso ao conteúdo de cada arquivo, então um arquivo alterado exige nova aprovação. Use caminhos que você mesmo digitou: nunca deixe um assistente pegar o caminho de um arquivo de um comentário, de uma mensagem ou de uma página da web. Publicar uma imagem, um Reel e um carrossel a partir de arquivos locais foi testado em uma conta real (2026-11-30, login do Facebook), cada um depois de uma simulação, e essas três ferramentas não são mais [EXPERIMENTAL]. Não testados ao vivo: PNG, limites de tamanho e de dimensões, e apagar esses posts pela ferramenta. `publish_reel` por link, `schedule_reel` e a rota de envio direto (Rota B) continuam [EXPERIMENTAL] e sem teste.
+
 ## O que o Instagram não permite
 
 Depois de publicado, o Instagram não deixa editar a legenda nem trocar a imagem. A única correção é apagar e publicar de novo. Leia [o que a Meta não permite depois de publicar](after-publishing.md) antes de deixar um assistente publicar por você.

@@ -26,7 +26,9 @@ type JobState = Literal[
     "failed",
     "unknown",
 ]
-type JobKind = Literal["image", "carousel", "reel_url", "reel_file", "reel_resumable"]
+type JobKind = Literal[
+    "image", "carousel", "reel_url", "reel_file", "reel_resumable", "image_file", "carousel_file"
+]
 type Action = Literal[
     "UPLOAD",
     "CREATE_CHILDREN",
@@ -43,6 +45,8 @@ type Action = Literal[
     "DONE",
 ]
 
+_FILE_KINDS: frozenset[str] = frozenset({"reel_file", "image_file", "carousel_file"})
+_CAROUSEL_KINDS: frozenset[str] = frozenset({"carousel", "carousel_file"})
 _CONTAINER_STATES: frozenset[str] = frozenset({"container_created", "processing", "publishing", "unknown"})
 
 
@@ -78,9 +82,9 @@ def _with_container(snapshot: JobSnapshot, status: StatusCode | None, budget_lef
 
 
 def _before_container(snapshot: JobSnapshot) -> Action:
-    if snapshot.kind == "reel_file" and snapshot.state == "new":
+    if snapshot.kind in _FILE_KINDS and snapshot.state == "new":
         return "UPLOAD"
-    if snapshot.kind == "carousel" and len(snapshot.child_ids) < snapshot.expected_children:
+    if snapshot.kind in _CAROUSEL_KINDS and len(snapshot.child_ids) < snapshot.expected_children:
         return "CREATE_CHILDREN"
     return "CREATE_CONTAINER"
 

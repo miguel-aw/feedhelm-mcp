@@ -84,12 +84,12 @@ def test_reel_url_request_hashes_like_the_old_tool() -> None:
 def test_reel_file_request_carries_hash_and_never_a_path() -> None:
     params = reel_params("", "c", ai=True, share_to_feed=True)
     request = build_reel_file_request(
-        FILE_ARGS, kind="reel_file", params=params, preview_fields={"size_mb": 1.0}, uploader=None
+        FILE_ARGS, kind="reel_file", params=params, preview_fields={"size": "1.0 MB"}, uploader=None
     )
     assert request.kind == "reel_file"
     assert request.urls == ()
     assert canonical_hash(request.tool, request.args) == HASH_FILE
-    assert request.preview_fields == {"size_mb": 1.0, "is_ai_generated": True, "share_to_feed": True}
+    assert request.preview_fields == {"size": "1.0 MB", "is_ai_generated": True, "share_to_feed": True}
     assert "path" not in str(request.args)
 
 

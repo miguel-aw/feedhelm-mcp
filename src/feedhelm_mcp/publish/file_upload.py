@@ -16,7 +16,7 @@ from feedhelm_mcp.publish.executor import PublishFailedError
 from feedhelm_mcp.publish.file_ports import FilePorts
 from feedhelm_mcp.publish.jobs import JobRecord
 from feedhelm_mcp.publish.local_file import hash_file
-from feedhelm_mcp.publish.object_store import content_type_for, new_object_key
+from feedhelm_mcp.publish.object_store import ObjectStore, content_type_for, new_object_key
 from feedhelm_mcp.publish.public_head import head_check
 from feedhelm_mcp.publish.resumable import ResumableUploader
 from feedhelm_mcp.redact.redactor import REDACTED
@@ -38,6 +38,43 @@ def make_resumable_uploader(*, uploader: ResumableUploader, path: Path, sha256: 
     return upload
 
 
+async def put_and_check(
+    *,
+    store: ObjectStore,
+    ports: FilePorts,
+    config: BucketConfig,
+    settings: Settings,
+    path: Path,
+    sha256: str,
+    size: int,
+    ext: str,
+    content_type: str,
+    content_prefix: str,
+    placed: list[str] | None = None,
+) -> tuple[str, str]:
+    """Re-hash, upload under a random key, HEAD the public URL. Returns (object key, public URL).
+
+    `placed` (when given) receives the key right after the upload, so a caller that uploads several
+    files can remove the ones already there when a later step fails."""
+    if await asyncio.to_thread(hash_file, path) != sha256:
+        raise PublishFailedError(KEY_FILE_CHANGED)
+    key = new_object_key(settings.media_key_prefix, ext)
+    await store.put_file(path, key, content_type)
+    if placed is not None:
+        placed.append(key)
+    url = public_url_for(config, key)
+    verdict = await head_check(
+        url,
+        size,
+        content_prefix=content_prefix,
+        timeout=settings.public_head_timeout_seconds,
+        transport=ports.head_transport,
+    )
+    if not verdict.ok:
+        raise PublishFailedError(verdict.problem_key or "publish.public_url_unreachable")
+    return key, url
+
+
 def make_file_uploader(
     *,
     ports: FilePorts,
@@ -51,17 +88,18 @@ def make_file_uploader(
     params: ContainerParams,
 ) -> Uploader:
     async def upload(job: JobRecord) -> UploadResult:
-        store = ports.store_factory(config)
-        if await asyncio.to_thread(hash_file, path) != sha256:
-            raise PublishFailedError(KEY_FILE_CHANGED)
-        key = new_object_key(settings.media_key_prefix, ext)
-        await store.put_file(path, key, content_type_for(is_mov=is_mov))
-        url = public_url_for(config, key)
-        verdict = await head_check(
-            url, size, timeout=settings.public_head_timeout_seconds, transport=ports.head_transport
+        key, url = await put_and_check(
+            store=ports.store_factory(config),
+            ports=ports,
+            config=config,
+            settings=settings,
+            path=path,
+            sha256=sha256,
+            size=size,
+            ext=ext,
+            content_type=content_type_for(is_mov=is_mov),
+            content_prefix="video/",
         )
-        if not verdict.ok:
-            raise PublishFailedError(verdict.problem_key or "publish.public_url_unreachable")
         params["video_url"] = url
         return UploadResult(object_key=key, public_url_masked=f"{REDACTED}/{key}")
 

@@ -239,7 +239,7 @@ class PublishExecutor:
 
     async def _create_container(self, job: JobRecord, run: _Run) -> StepReport | None:
         plan = self._plan(run)
-        if job.kind == "carousel":
+        if job.kind in ("carousel", "carousel_file"):
             waiting = await self._wait_for_video_children(job, run, plan)
             if waiting is not None:
                 return waiting

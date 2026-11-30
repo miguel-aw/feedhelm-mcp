@@ -40,7 +40,7 @@ def test_vocabulary_is_complete() -> None:
         "published", "verified", "done", "failed", "unknown",
     }  # fmt: skip
     assert set(get_args(JobKind.__value__)) == {
-        "image", "carousel", "reel_url", "reel_file", "reel_resumable",
+        "image", "carousel", "reel_url", "reel_file", "reel_resumable", "image_file", "carousel_file",
     }  # fmt: skip
     assert set(get_args(Action.__value__)) == {
         "UPLOAD", "CREATE_CHILDREN", "CREATE_CONTAINER", "POLL", "WAIT", "REPORT_PROCESSING",
@@ -139,7 +139,10 @@ def test_exhaustive_publish_sent_never_creates_or_publishes_again() -> None:
             elif status is not None:
                 assert result == "REPORT_UNKNOWN"
         checked += 1
-    assert checked == len(get_args(JobState.__value__)) * 5 * len(STATUSES) * 2 * 2 * 2
+    assert (
+        checked
+        == len(get_args(JobState.__value__)) * len(get_args(JobKind.__value__)) * len(STATUSES) * 2 * 2 * 2
+    )
 
 
 def test_exhaustive_state_status_budget_always_returns_an_action() -> None:

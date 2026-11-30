@@ -17,6 +17,7 @@ from feedhelm_mcp.publish.file_ports import FilePorts
 from feedhelm_mcp.publish.file_upload import make_file_uploader, make_resumable_uploader
 from feedhelm_mcp.publish.flow import JobKind
 from feedhelm_mcp.publish.local_file import LocalVideo
+from feedhelm_mcp.publish.sizes import format_size
 from feedhelm_mcp.redact.redactor import REDACTED
 from feedhelm_mcp.safety.wiring import GuardPort
 from feedhelm_mcp.tools.descriptions import describe
@@ -42,7 +43,6 @@ FILE_DESCRIPTION = describe(
     "If the answer is 'processing', do not call this again: use "
     "continue_publish with the job id. If the answer is 'unknown', do not publish again before the "
     "person checks Instagram.",
-    experimental=True,
     write=True,
     untrusted=True,
 )
@@ -66,7 +66,7 @@ def video_facts(video: LocalVideo, lang: Lang) -> dict[str, object]:
     facts = video.facts
     return {
         "duration_s": None if facts.duration_s is None else round(facts.duration_s, 1),
-        "size_mb": round(video.size / 1024**2, 1),
+        "size": format_size(video.size),
         "width": facts.width,
         "height": facts.height,
         "fps": None if facts.fps is None else round(facts.fps, 2),
@@ -166,6 +166,5 @@ def publish_file_specs(
             "Publish a Reel from a file",
             FILE_DESCRIPTION,
             publish_reel_file,
-            experimental=True,
         )
     ]

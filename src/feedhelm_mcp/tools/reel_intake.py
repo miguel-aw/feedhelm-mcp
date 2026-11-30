@@ -30,6 +30,18 @@ class ReelIntake:
     resumable: bool
 
 
+def require_bucket(ports: FilePorts) -> BucketConfig:
+    """The person's bucket configuration, or a plain refusal naming what is missing (names only)."""
+    status, config = ports.load_bucket()
+    if config is None:
+        if status.status == "invalid_base_url":
+            raise ToolProblem(status.key)
+        raise ToolProblem("publish.bucket_not_configured")
+    if not ports.extra_installed():
+        raise ToolProblem("publish.s3_extra_missing")
+    return config
+
+
 async def intake_reel_file(
     rt: ReadRuntime, settings: Settings, ports: FilePorts, file_path: str
 ) -> ReelIntake:
@@ -39,13 +51,7 @@ async def intake_reel_file(
         raise ToolProblem(problem)
     config = None
     if not resumable:
-        status, config = ports.load_bucket()
-        if config is None:
-            if status.status == "invalid_base_url":
-                raise ToolProblem(status.key)
-            raise ToolProblem("publish.bucket_not_configured")
-        if not ports.extra_installed():
-            raise ToolProblem("publish.s3_extra_missing")
+        config = require_bucket(ports)
     allowed = effective_allowed_dirs(settings.local_media_dirs, ports.home())
     found = await asyncio.to_thread(intake_local_video, file_path, allowed_dirs=allowed, limits=REELS_LIMITS)
     if isinstance(found, LocalProblem):

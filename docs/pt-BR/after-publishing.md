@@ -148,7 +148,7 @@ Cada item diz se a coisa é permitida, quanta certeza temos e o que isso signifi
 
 ## O que nunca foi testado ao vivo
 
-Veja a [matriz de verificação](../VERIFIED.md) para o que tem teste ao vivo com data. Ainda não testado ao vivo: publicar um Reel por link ou de um arquivo local, a rota de envio retomável, todas as ferramentas de mensagem direta, números e métricas (o token não tinha `instagram_manage_insights`), apagar um post (o token não tinha `instagram_manage_contents`, então a Meta recusou), os itens dentro de um carrossel, ligar ou desligar comentários de um post, o agendador com suspensão e despertar, a política de post perdido e a desinstalação do ajudante. Tudo o que está marcado [EXPERIMENTAL] ou "Não verificado" acima pode se comportar de outro jeito na sua conta, e quem responde pelo que faz com isso é você.
+Veja a [matriz de verificação](../VERIFIED.md) para o que tem teste ao vivo com data. Ainda não testado ao vivo: publicar um Reel por link ou de um arquivo local, publicar uma imagem ou um carrossel de arquivos locais, a rota de envio retomável, todas as ferramentas de mensagem direta, números e métricas (o token não tinha `instagram_manage_insights`), apagar um post (o token não tinha `instagram_manage_contents`, então a Meta recusou), os itens dentro de um carrossel, ligar ou desligar comentários de um post, o agendador com suspensão e despertar, a política de post perdido e a desinstalação do ajudante. Tudo o que está marcado [EXPERIMENTAL] ou "Não verificado" acima pode se comportar de outro jeito na sua conta, e quem responde pelo que faz com isso é você.
 
 ---
 

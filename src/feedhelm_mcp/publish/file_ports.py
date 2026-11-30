@@ -35,6 +35,15 @@ def build_cleanup(ports: FilePorts) -> Cleanup:
         _, config = ports.load_bucket()
         if config is None:
             raise SafetyProblem("publish.bucket_delete_failed")
-        await ports.store_factory(config).delete(job.object_key)
+        failed = False
+        for key in job.object_key.split(","):  # a local-file carousel keeps one key per picture
+            if not key:
+                continue
+            try:
+                await ports.store_factory(config).delete(key)
+            except SafetyProblem:
+                failed = True  # try the others; the person is told once
+        if failed:
+            raise SafetyProblem("publish.bucket_delete_failed")
 
     return cleanup

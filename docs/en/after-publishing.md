@@ -148,7 +148,7 @@ Each item says whether the thing is allowed, how sure we are, and what it means 
 
 ## What was never tested live
 
-See the [verified matrix](../VERIFIED.md) for what has a dated live test. Still not tried live: publishing a Reel by link or from a local file, the resumable upload route, every direct-message tool, insights and metrics (the token lacked `instagram_manage_insights`), deleting a post (the token lacked `instagram_manage_contents`, so Meta refused), the items inside a carousel, turning comments on or off for a post, the scheduler across sleep and wake, the missed-post policy and the uninstall of the helper. Anything marked [EXPERIMENTAL] or "Not verified" above can behave differently on your account, and you answer for what you do with it.
+See the [verified matrix](../VERIFIED.md) for what has a dated live test. Still not tried live: publishing a Reel by link or from a local file, publishing a picture or a carousel from local files, the resumable upload route, every direct-message tool, insights and metrics (the token lacked `instagram_manage_insights`), deleting a post (the token lacked `instagram_manage_contents`, so Meta refused), the items inside a carousel, turning comments on or off for a post, the scheduler across sleep and wake, the missed-post policy and the uninstall of the helper. Anything marked [EXPERIMENTAL] or "Not verified" above can behave differently on your account, and you answer for what you do with it.
 
 ---
 

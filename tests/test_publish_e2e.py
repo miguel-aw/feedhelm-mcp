@@ -16,7 +16,15 @@ from tests.fakes.publish_graph import (
 )
 from tests.fakes.publish_tool_rig import PublishToolRig, data
 
-PUBLISH_TOOLS = {"publish_image", "publish_carousel", "continue_publish", "publish_reel", "publish_reel_file"}
+PUBLISH_TOOLS = {
+    "publish_image",
+    "publish_carousel",
+    "continue_publish",
+    "publish_reel",
+    "publish_reel_file",
+    "publish_image_file",
+    "publish_carousel_file",
+}
 CID = "17910000001"
 MID = "17920000001"
 ARGS = {"image_url": "https://media.example.test/a.jpg", "caption": "End to end", "is_ai_generated": True}

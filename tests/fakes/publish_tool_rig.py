@@ -22,6 +22,7 @@ from feedhelm_mcp.safety.wiring import build_guard
 from feedhelm_mcp.tools.errors import make_error_text
 from feedhelm_mcp.tools.publish import publish_specs
 from feedhelm_mcp.tools.publish_file import publish_file_specs
+from feedhelm_mcp.tools.publish_image_file import publish_image_file_specs
 from feedhelm_mcp.tools.registry import build_read_specs
 from feedhelm_mcp.tools.runtime import ReadRuntime
 from feedhelm_mcp.tools.undo import undo_specs
@@ -80,6 +81,7 @@ class PublishToolRig:
             extra=[
                 *publish_specs(self.rt, guard, self.settings, self.deps),
                 *(publish_file_specs(self.rt, guard, self.settings, self.deps, ports) if ports else []),
+                *(publish_image_file_specs(self.rt, guard, self.settings, self.deps, ports) if ports else []),
                 *(undo_specs(self.rt, guard, self.settings) if with_undo else []),
             ],
             safety=safety,

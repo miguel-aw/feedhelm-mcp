@@ -113,3 +113,48 @@ def build_reel_file_request(
         preview_fields={**preview_fields, "is_ai_generated": ai, "share_to_feed": share},
         uploader=uploader,
     )
+
+
+def build_image_file_request(
+    args: Mapping[str, Any],
+    *,
+    params: ContainerParams,
+    preview_fields: Mapping[str, Any],
+    uploader: Uploader,
+) -> PublishRequest:
+    """The local-file picture request. The args hold the file's hash, size and extension, never its path."""
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    return PublishRequest(
+        tool="publish_image_file",
+        kind="image_file",
+        args=dict(args),
+        urls=(),
+        caption=caption,
+        plan=ContainerPlan(kind="image_file", params=params, caption=caption, ai=ai),
+        preview_fields={**preview_fields, "is_ai_generated": ai},
+        uploader=uploader,
+    )
+
+
+def build_carousel_file_request(
+    args: Mapping[str, Any],
+    *,
+    children: tuple[ContainerParams, ...],
+    preview_fields: Mapping[str, Any],
+    uploader: Uploader,
+) -> PublishRequest:
+    """The local-file carousel request. The args hold each file's hash and size, never a path."""
+    caption = str(args["caption"])
+    ai = bool(args["is_ai_generated"])
+    return PublishRequest(
+        tool="publish_carousel_file",
+        kind="carousel_file",
+        args={**args, "files": [dict(item) for item in args["files"]]},
+        urls=(),
+        caption=caption,
+        plan=ContainerPlan(kind="carousel_file", children=children, caption=caption, ai=ai),
+        expected_children=len(children),
+        preview_fields={**preview_fields, "item_count": len(children), "is_ai_generated": ai},
+        uploader=uploader,
+    )

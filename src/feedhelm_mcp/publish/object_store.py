@@ -16,7 +16,8 @@ from feedhelm_mcp.safety.problems import SafetyProblem
 
 _MIB: Final = 1024**2
 MULTIPART_THRESHOLD: Final = 64 * _MIB
-_SUFFIXES: Final = (".mp4", ".mov")
+_SUFFIXES: Final = (".mp4", ".mov", ".jpg")
+IMAGE_CONTENT_TYPE: Final = "image/jpeg"
 
 
 class ObjectStore(Protocol):
@@ -26,7 +27,7 @@ class ObjectStore(Protocol):
 
 
 def new_object_key(prefix: str, suffix: str) -> str:
-    """prefix/<128-bit random hex><.mp4|.mov>; the local file name never appears."""
+    """prefix/<128-bit random hex><.mp4|.mov|.jpg>; the local file name never appears."""
     ext = suffix.lower() if suffix.lower() in _SUFFIXES else ".mp4"
     return f"{prefix}/{secrets.token_hex(16)}{ext}"
 

@@ -61,15 +61,18 @@ def hash_file(path: Path) -> str:
         return _hash_stream(handle)
 
 
-def intake_local_video(
-    path_str: str, *, allowed_dirs: Sequence[Path], limits: VideoLimits
-) -> LocalVideo | LocalProblem:
+def open_regular_file(
+    path_str: str, *, allowed_dirs: Sequence[Path]
+) -> tuple[Path, os.stat_result] | LocalProblem:
+    """Resolve a typed path (symlinks and ".." followed) and check it is a regular file in an allowed folder.
+
+    The folder check runs first and on the resolved path: a symlink or ".." out of the allowed folders
+    is refused, and a missing file outside them never reveals whether it exists.
+    """
     try:
         resolved = Path(path_str).expanduser().resolve(strict=False)
     except (OSError, RuntimeError, ValueError):
         return LocalProblem("publish.file_not_found")
-    # Folder check first and on the resolved path: a symlink or ".." out of the allowed folders
-    # is refused, and a missing file outside them never reveals whether it exists.
     if not _inside(resolved, allowed_dirs):
         return LocalProblem("publish.file_outside_allowed")
     try:
@@ -78,6 +81,16 @@ def intake_local_video(
         return LocalProblem("publish.file_not_found")
     if not stat.S_ISREG(info.st_mode):
         return LocalProblem("publish.file_not_regular")
+    return resolved, info
+
+
+def intake_local_video(
+    path_str: str, *, allowed_dirs: Sequence[Path], limits: VideoLimits
+) -> LocalVideo | LocalProblem:
+    opened = open_regular_file(path_str, allowed_dirs=allowed_dirs)
+    if isinstance(opened, LocalProblem):
+        return opened
+    resolved, info = opened
     suffix = resolved.suffix.lower()
     if suffix not in ALLOWED_SUFFIXES:
         return LocalProblem("publish.file_wrong_type")

@@ -33,7 +33,7 @@ def _refuse(key: str, status: int | None) -> HeadVerdict:
     return HeadVerdict(ok=False, problem_key=key, status=status)
 
 
-def _judge(response: httpx.Response, expected_size: int) -> HeadVerdict:
+def _judge(response: httpx.Response, expected_size: int, content_prefix: str) -> HeadVerdict:
     status = response.status_code
     if 300 <= status < 400:
         return _refuse("publish.public_url_redirect", status)
@@ -41,7 +41,7 @@ def _judge(response: httpx.Response, expected_size: int) -> HeadVerdict:
         return _refuse("publish.public_url_not_public", status)
     if status != 200:
         return _refuse("publish.public_url_unreachable", status)
-    if not response.headers.get("content-type", "").lower().startswith("video/"):
+    if not response.headers.get("content-type", "").lower().startswith(content_prefix):
         return _refuse("publish.public_url_wrong_type", status)
     if response.headers.get("content-length", "") != str(expected_size):
         return _refuse("publish.public_url_size", status)
@@ -52,6 +52,7 @@ async def head_check(
     url: str,
     expected_size: int,
     *,
+    content_prefix: str = "video/",
     timeout: float,  # noqa: ASYNC109 - passed to httpx, not an asyncio timeout
     transport: httpx.AsyncBaseTransport | None = None,
 ) -> HeadVerdict:
@@ -66,4 +67,4 @@ async def head_check(
             response = await client.head(url)
     except httpx.HTTPError:
         return _refuse("publish.public_url_unreachable", None)
-    return _judge(response, expected_size)
+    return _judge(response, expected_size, content_prefix)

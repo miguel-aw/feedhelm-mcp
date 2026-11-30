@@ -4,6 +4,20 @@ All notable changes to this project are written here. The format follows [Keep a
 
 Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 
+## [0.1.2] - 2026-11-30
+
+### Added
+
+- **`publish_image_file` and `publish_carousel_file`.** Publish one JPEG picture, or a carousel of 2 to 10 JPEG pictures, from files on your computer, through your own storage bucket, the same route as `publish_reel_file`. Same safety path as every publish tool: capability `publish`, dry run first (file type, size, destination, no file names), approval code tied to each file's content, one `media_publish` per job, AI label and caption read back, uploaded files deleted afterwards when `media_delete_after_publish` is on. Files must sit in your home folder or a `local_media_dirs` folder (symlinks that leave them are refused); JPEG only, 8 MB at most each (PNG is refused with a plain message). Local-file publishing needs the `s3` extra: the docs show `--from 'feedhelm-mcp[s3]'`.
+
+### Changed
+
+- **Publishing from local files verified live (2026-11-30, Facebook Login).** `publish_image_file`, `publish_reel_file` and `publish_carousel_file` each ran a dry run, then one real call through the owner's own bucket; the AI flag and caption read back and the post pages show the AI label (carousel slides in the right order). They now have a dated "works" row in the [verified matrix](docs/VERIFIED.md) and no longer carry [EXPERIMENTAL]. Not tried live: PNG, size and dimension limits, deleting those posts through the tool, `publish_reel` by link, `schedule_reel` and the resumable route.
+
+### Fixed
+
+- **The dry run of a file no longer shows small sizes as "0 MB".** The preview now says bytes, KB or MB with one decimal, for pictures and videos alike (field `size`, a short text).
+
 ## [0.1.1] - 2026-11-29
 
 ### Changed

@@ -684,6 +684,41 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "en": "Tried only with a second account that has a role on the app.",
         "pt-BR": "Testado só com uma segunda conta que tem uma função no app.",
     },
+    "verified.note_live_publish_image_file": {
+        "en": "A JPEG from the local disk was published once on this login path: a dry run first "
+        "(nothing changed, nothing uploaded), then one real call. The file went to the owner's own "
+        "bucket, Meta fetched it from the public link, the AI label read back true and the caption "
+        "matched; the post page shows the AI label. PNG, size and dimension limits, and deleting "
+        "the post through the tool were not tried live.",
+        "pt-BR": "Um JPEG do disco local foi publicado uma vez neste tipo de login: primeiro uma "
+        "simulação (nada mudou, nada foi enviado), depois uma chamada real. O arquivo foi para o "
+        "bucket do próprio dono, a Meta o buscou no link público, o rótulo de IA voltou verdadeiro "
+        "e a legenda bateu; a página do post mostra o rótulo de IA. PNG, limites de tamanho e de "
+        "dimensões e apagar o post pela ferramenta não foram testados ao vivo.",
+    },
+    "verified.note_live_publish_reel_file": {
+        "en": "A 6 second 1080x1920 H.264 + AAC MP4 from the local disk was published once as a Reel "
+        "on this login path: a dry run first, then one real call through the owner's own bucket. "
+        "The product type read back as a Reel, the AI flag and caption read back, and the post page "
+        "shows the AI label. This also proves the bucket route for Reels. Not tried live: "
+        "publish_reel by link, schedule_reel, the resumable route, longer or larger videos.",
+        "pt-BR": "Um MP4 H.264 + AAC de 6 segundos, 1080x1920, do disco local foi publicado uma vez "
+        "como Reel neste tipo de login: primeiro uma simulação, depois uma chamada real pelo "
+        "bucket do próprio dono. O tipo do produto voltou como Reel, o rótulo de IA e a legenda "
+        "voltaram, e a página do post mostra o rótulo de IA. Isso também prova a rota do bucket "
+        "para Reels. Não testados ao vivo: publish_reel por link, schedule_reel, a rota "
+        "resumable, vídeos mais longos ou maiores.",
+    },
+    "verified.note_live_publish_carousel_file": {
+        "en": "A carousel of three JPEGs from the local disk was published once on this login path, "
+        "after a dry run, in the order 1, 2, 3. The AI flag was set on the carousel as a whole, the "
+        "caption read back, and the three slides appear in the right order with the AI label. "
+        "PNG, size limits and deleting the post through the tool were not tried live.",
+        "pt-BR": "Um carrossel de três JPEGs do disco local foi publicado uma vez neste tipo de login, "
+        "depois de uma simulação, na ordem 1, 2, 3. O rótulo de IA foi marcado no carrossel "
+        "inteiro, a legenda voltou, e os três slides aparecem na ordem certa com o rótulo de IA. "
+        "PNG, limites de tamanho e apagar o post pela ferramenta não foram testados ao vivo.",
+    },
     "verified.note_live_publish_image": {
         "en": "One approved test image was published once on this login path (a dry run came first); "
         "the AI label read back true and the caption was attached. Only this one call was tried.",
@@ -1347,13 +1382,14 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "confirmada em uma conta real.",
     },
     "publish.bucket_not_configured": {
-        "en": "No media bucket is set up, so a video file cannot be uploaded. In your own terminal, run "
-        "'feedhelm credentials set s3-access-key-id' and the other bucket commands "
+        "en": "No media bucket is set up, so a video or picture file cannot be uploaded. In your own "
+        "terminal, run 'feedhelm credentials set s3-access-key-id' and the other bucket commands "
         "(s3-secret-access-key, s3-endpoint, s3-bucket, media-base-url), then check with "
         "'feedhelm doctor'.",
-        "pt-BR": "Nenhum bucket de mídia está configurado, então não dá para enviar um arquivo de vídeo. "
-        "No seu próprio terminal, rode 'feedhelm credentials set s3-access-key-id' e os outros "
-        "comandos do bucket (s3-secret-access-key, s3-endpoint, s3-bucket, media-base-url) e confira "
+        "pt-BR": "Nenhum bucket de mídia está configurado, então não dá para enviar um arquivo de "
+        "vídeo ou de imagem. No seu próprio terminal, rode 'feedhelm credentials set "
+        "s3-access-key-id' e os outros comandos do bucket (s3-secret-access-key, s3-endpoint, s3-bucket, "
+        "media-base-url) e confira "
         "com 'feedhelm doctor'.",
     },
     "publish.video_problems": {
@@ -1420,11 +1456,36 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "pt-BR": "O arquivo de vídeo mudou depois da sua aprovação. Nada foi enviado. Peça de novo para "
         "publicar a versão nova.",
     },
+    "publish.image_not_found": {
+        "en": "That picture file was not found. Check the file path and try again.",
+        "pt-BR": "Esse arquivo de imagem não foi encontrado. Confira o caminho do arquivo e tente de novo.",
+    },
+    "publish.image_not_regular": {
+        "en": "That path is not a normal picture file (it may be a folder). Point to the picture itself.",
+        "pt-BR": "Esse caminho não é um arquivo de imagem comum (pode ser uma pasta). Aponte para a própria "
+        "imagem.",
+    },
+    "publish.image_outside_allowed": {
+        "en": "That file is outside the folders this tool may read. Put the picture inside your home "
+        "folder or a folder you allowed in settings.",
+        "pt-BR": "Esse arquivo está fora das pastas que esta ferramenta pode ler. Coloque a imagem dentro "
+        "da sua pasta pessoal ou de uma pasta que você permitiu nas configurações.",
+    },
+    "publish.image_not_jpeg": {
+        "en": "Only JPEG pictures (.jpg or .jpeg) can be published from a file. Save the picture as JPEG "
+        "and try again.",
+        "pt-BR": "Só imagens JPEG (.jpg ou .jpeg) podem ser publicadas a partir de um arquivo. Salve a "
+        "imagem como JPEG e tente de novo.",
+    },
+    "publish.image_too_big": {
+        "en": "The picture file is too big. Save it again with a smaller size, under 8 MB.",
+        "pt-BR": "O arquivo de imagem é grande demais. Salve de novo com tamanho menor, abaixo de 8 MB.",
+    },
     "publish.s3_extra_missing": {
-        "en": "Uploading videos from a file needs the optional upload add-on. Install it with the s3 "
-        "extra (for example: uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve).",
-        "pt-BR": "Enviar vídeos de um arquivo precisa do complemento opcional de upload. Instale com o "
-        "extra s3 (por exemplo: uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve).",
+        "en": "Uploading videos or pictures from a file needs the optional upload add-on. Install it with "
+        "the s3 extra (for example: uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve).",
+        "pt-BR": "Enviar vídeos ou imagens de um arquivo precisa do complemento opcional de upload. Instale "
+        "com o extra s3 (por exemplo: uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve).",
     },
     "publish.bucket_upload_failed": {
         "en": "The video could not be uploaded to your bucket. Check the bucket values with "

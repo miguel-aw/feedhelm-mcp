@@ -15,6 +15,7 @@ from feedhelm_mcp.tools.comment_writes import comment_write_specs
 from feedhelm_mcp.tools.dm_writes import dm_write_specs
 from feedhelm_mcp.tools.publish import publish_specs
 from feedhelm_mcp.tools.publish_file import publish_file_specs
+from feedhelm_mcp.tools.publish_image_file import publish_image_file_specs
 from feedhelm_mcp.tools.runtime import ReadRuntime
 from feedhelm_mcp.tools.schedule import schedule_specs
 from feedhelm_mcp.tools.schedule_list import schedule_list_specs
@@ -52,6 +53,7 @@ def build_write_specs(
         specs.extend(publish_specs(rt, guard, settings, publish_deps))
         if file_ports is not None:
             specs.extend(publish_file_specs(rt, guard, settings, publish_deps, file_ports))
+            specs.extend(publish_image_file_specs(rt, guard, settings, publish_deps, file_ports))
         if schedule_deps is not None:
             specs.extend(schedule_specs(rt, guard, settings, publish_deps, schedule_deps, file_ports))
             specs.extend(schedule_manage_specs(rt, guard, settings, publish_deps, schedule_deps))

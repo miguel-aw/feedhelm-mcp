@@ -10,6 +10,8 @@ O servidor fala MCP por stdio, então qualquer app MCP consegue iniciá-lo. Esta
 
 **Por que `--with keyring`?** O `uvx` roda o servidor num ambiente isolado sem o pacote `keyring`, então o token salvo no chaveiro do sistema ficaria invisível ("Ainda não há uma chave de acesso salva"). Mantenha `--with keyring` no comando (ou use o extra `keyring`).
 
+**Arquivos do seu computador precisam do extra `s3`.** O comando simples acima basta para tudo que usa links públicos. Para publicar uma imagem, um carrossel ou um Reel a partir de um arquivo no seu computador (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`), o servidor também precisa do complemento opcional de upload e do seu próprio bucket de armazenamento (veja `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` no lugar de `--from feedhelm-mcp`, por exemplo `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Sem ele, o `feedhelm doctor` mostra um aviso sobre o armazenamento de mídia e a ferramenta responde que o complemento está faltando; nada é enviado.
+
 ## Ache o seu uvx
 
 Os apps do Claude não usam o PATH do seu terminal, então informe o caminho completo. No macOS ou Linux rode `which uvx`; no Windows, `where uvx`. Abaixo, `/CAMINHO/ABSOLUTO/PARA/uvx` representa essa resposta.
