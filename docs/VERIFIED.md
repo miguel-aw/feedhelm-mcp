@@ -32,6 +32,8 @@ A tool counts as live tested when the owner tried it against a real account and 
 | `publish_image_file` | yes | 2026-11-30 | Facebook Login | works | A JPEG from the local disk was published once on this login path: a dry run first (nothing changed, nothing uploaded), then one real call. The file went to the owner's own bucket, Meta fetched it from the public link, the AI label read back true and the caption matched; the post page shows the AI label. PNG, size and dimension limits, and deleting the post through the tool were not tried live. |
 | `publish_reel` | no | - | - | not tested | Not tried on a real account yet. |
 | `publish_reel_file` | yes | 2026-11-30 | Facebook Login | works | A 6 second 1080x1920 H.264 + AAC MP4 from the local disk was published once as a Reel on this login path: a dry run first, then one real call through the owner's own bucket. The product type read back as a Reel, the AI flag and caption read back, and the post page shows the AI label. This also proves the bucket route for Reels. Not tried live: publish_reel by link, schedule_reel, the resumable route, longer or larger videos. |
+| `publish_story` | no | - | - | not tested | Not tried on a real account yet. |
+| `publish_story_file` | yes | 2026-12-02 | Facebook Login | works | A 1080x1920 JPEG from the local disk was published once as a Story on this login path: a dry run first, then one real call through the owner's own bucket. The tool said plainly that it could not read the AI label or the caption back (the API gives no read-back for Stories), but the Story in the Instagram app shows the AI info label under the account name, so the label does appear when is_ai_generated is sent. The Story expired on its own. Not tried live: publish_story by link, a Story video. |
 | `read_conversation` | no | - | - | not tested | Not tried on a real account yet. |
 | `reply_to_comment` | yes | 2026-11-23 | Facebook Login | works | One reply to one top-level comment was sent once on this login path (a dry run came first and changed nothing; then one real call with an idempotency key). It answered done with a result id and no refusal. A separate read-back showed the reply under the right comment, written by the connected account and not hidden. Only this one call was tried; hiding, deleting and replying to a reply were not. |
 | `reschedule_scheduled` | yes | 2026-11-25 | Facebook Login | works | One scheduled post was moved to a new time on this login path: a dry run first (it showed the old and the new time and changed nothing), then one real call with an idempotency key answered rescheduled (the new time was 30 minutes later). Two separate sessions read the queue and both showed the item waiting at the new time. Only one item was moved; a missed post, a different time zone and confirm mode were not tried live. |
@@ -50,6 +52,19 @@ A tool counts as live tested when the owner tried it against a real account and 
 | Automatic replies from your rules (level 1) | yes | 2026-11-27 | Facebook Login | works | Replies only from rules you wrote, with strict limits. One reply was sent to one comment from a second account, and pause and remove worked. Only posts younger than autoreply_max_age_hours (default 24) are looked at. Not tried live: resume after a pause, a comment held back by a sensitive-topic screen, and levels 2 and 3. |
 | Comment inbox for your assistant (level 2) | no | - | - | not tested | EXPERIMENTAL, not tested live: your assistant can read waiting comments and reply when you ask. |
 | AI-drafted replies (level 3, off by default) | no | - | - | not tested | EXPERIMENTAL, not tested live, off by default: drafted replies from your own program; this cannot be made injection-proof, only limited. |
+
+### Optional publish settings (new in 0.2.0)
+
+Two of these were tried live on 2026-12-02 (Facebook Login), once each, on one picture: `user_tags` and `collaborators`. The rest were not. Each is built and tested against a fake Graph, and carries [EXPERIMENTAL] in its parameter description until a dated live test is recorded here.
+
+- People tags (`user_tags`) on pictures: tried live once (one username, x 0.5, y 0.5; the post showed the tag indicator). Reels and Stories: not tested.
+- Place (`location_id`) on pictures, Reels and carousels: not tested.
+- Collaborators (`collaborators`) on pictures: tried live once (one username; the post showed that the user received an invitation and had not accepted yet; the post was deleted in the app, which cancels the invitation; accepting was not tried). Reels and carousels: not tested. The invitation goes to other people.
+- Reel cover from a link (`cover_url`) or from a file (`cover_file_path`): not tested.
+- Trial Reel (`trial_graduation_strategy`, `MANUAL` or `SS_PERFORMANCE`): not tested.
+- Partnership label (`is_paid_partnership`, `branded_content_sponsor_ids`): not tested; Facebook Login only; a legal disclosure.
+- Carousels of more than 10 items and videos inside file carousels: not tested (only 2 and 3 pictures were).
+- Stories: `publish_story_file` is in the table above as works (2026-12-02); `publish_story` (from a link) and a Story video are not tested. The AI label was seen on a Story in the Instagram app once, but the API gives no read-back for it (Meta's reference does not list the flag for Stories), and a Story reads back only its link, time and kind.
 
 ### Media storage stage (Cloudflare R2)
 
@@ -86,6 +101,8 @@ Uma ferramenta conta como testado ao vivo quando o dono a usou em uma conta real
 | `publish_image_file` | sim | 2026-11-30 | Login do Facebook | funciona | Um JPEG do disco local foi publicado uma vez neste tipo de login: primeiro uma simulação (nada mudou, nada foi enviado), depois uma chamada real. O arquivo foi para o bucket do próprio dono, a Meta o buscou no link público, o rótulo de IA voltou verdadeiro e a legenda bateu; a página do post mostra o rótulo de IA. PNG, limites de tamanho e de dimensões e apagar o post pela ferramenta não foram testados ao vivo. |
 | `publish_reel` | não | - | - | não testado | Ainda não foi testado em uma conta real. |
 | `publish_reel_file` | sim | 2026-11-30 | Login do Facebook | funciona | Um MP4 H.264 + AAC de 6 segundos, 1080x1920, do disco local foi publicado uma vez como Reel neste tipo de login: primeiro uma simulação, depois uma chamada real pelo bucket do próprio dono. O tipo do produto voltou como Reel, o rótulo de IA e a legenda voltaram, e a página do post mostra o rótulo de IA. Isso também prova a rota do bucket para Reels. Não testados ao vivo: publish_reel por link, schedule_reel, a rota resumable, vídeos mais longos ou maiores. |
+| `publish_story` | não | - | - | não testado | Ainda não foi testado em uma conta real. |
+| `publish_story_file` | sim | 2026-12-02 | Login do Facebook | funciona | Um JPEG 1080x1920 do disco local foi publicado uma vez como Story neste tipo de login: primeiro uma simulação, depois uma chamada real pelo bucket do próprio dono. A ferramenta disse com clareza que não conseguiu reler o rótulo de IA nem a legenda (a API não permite reler Stories), mas o Story no app do Instagram mostra o rótulo de informação de IA sob o nome da conta, então o rótulo aparece quando is_ai_generated é enviado. O Story expirou sozinho. Não testados ao vivo: publish_story por link, vídeo em Story. |
 | `read_conversation` | não | - | - | não testado | Ainda não foi testado em uma conta real. |
 | `reply_to_comment` | sim | 2026-11-23 | Login do Facebook | funciona | Uma resposta a um comentário principal foi enviada uma vez neste tipo de login (antes houve uma simulação que não mudou nada; depois uma chamada real com chave de idempotência). Respondeu concluído, com o identificador do resultado e sem recusa. Uma releitura separada mostrou a resposta sob o comentário certo, escrita pela conta conectada e não oculta. Só esta chamada foi testada; ocultar, apagar e responder a uma resposta não foram. |
 | `reschedule_scheduled` | sim | 2026-11-25 | Login do Facebook | funciona | Um post agendado foi movido para um novo horário neste tipo de login: primeiro uma simulação (mostrou o horário antigo e o novo e não mudou nada), depois uma chamada real com chave de idempotência que respondeu reagendado (o novo horário era 30 minutos depois). Duas sessões separadas leram a fila e as duas mostraram o item esperando no novo horário. Só um item foi movido; um post perdido, outro fuso horário e o modo confirmar não foram testados ao vivo. |
@@ -104,6 +121,19 @@ Uma ferramenta conta como testado ao vivo quando o dono a usou em uma conta real
 | Respostas automáticas pelas suas regras (nível 1) | sim | 2026-11-27 | Login do Facebook | funciona | Responde só a partir de regras que você escreveu, com limites rígidos. Uma resposta foi enviada a um comentário de uma segunda conta, e pausar e remover funcionaram. Só posts mais novos que autoreply_max_age_hours (padrão 24) são olhados. Não testado ao vivo: retomar depois de uma pausa, um comentário retido pelo filtro de assuntos sensíveis, e os níveis 2 e 3. |
 | Caixa de entrada de comentários para o seu assistente (nível 2) | não | - | - | não testado | EXPERIMENTAL, não testado ao vivo: seu assistente pode ler comentários em espera e responder quando você pedir. |
 | Respostas redigidas por IA (nível 3, desligado por padrão) | não | - | - | não testado | EXPERIMENTAL, não testado ao vivo, desligado por padrão: respostas redigidas pelo seu próprio programa; isso não tem como ficar à prova de injeção, só limitado. |
+
+### Opções extras de publicação (novas na 0.2.0)
+
+Duas delas foram testadas ao vivo em 2026-12-02 (Login do Facebook), uma vez cada, em uma foto: `user_tags` e `collaborators`. As outras não. Cada uma foi feita e testada contra uma Graph API simulada e leva [EXPERIMENTAL] na descrição do parâmetro até que um teste ao vivo com data seja registrado aqui.
+
+- Marcar pessoas (`user_tags`) em fotos: testado ao vivo uma vez (um usuário, x 0,5, y 0,5; o post mostrou o indicador de marcação). Reels e Stories: não testado.
+- Lugar (`location_id`) em fotos, Reels e carrosséis: não testado.
+- Colaboradores (`collaborators`) em fotos: testado ao vivo uma vez (um usuário; o post mostrou que o usuário recebeu um convite e ainda não aceitou; o post foi apagado no app, o que cancela o convite; aceitar não foi testado). Reels e carrosséis: não testado. O convite vai para outras pessoas.
+- Capa do Reel por link (`cover_url`) ou por arquivo (`cover_file_path`): não testado.
+- Reel de teste (`trial_graduation_strategy`, `MANUAL` ou `SS_PERFORMANCE`): não testado.
+- Etiqueta de parceria (`is_paid_partnership`, `branded_content_sponsor_ids`): não testado; só no Login do Facebook; um aviso legal.
+- Carrosséis com mais de 10 itens e vídeos dentro de carrosséis de arquivos: não testado (só 2 e 3 fotos foram).
+- Stories: `publish_story_file` está na tabela acima como funciona (2026-12-02); `publish_story` (por link) e vídeo em Story não foram testados. O selo de IA foi visto em um Story no app do Instagram uma vez, mas a API não permite reler isso (a referência da Meta não lista o aviso para Stories), e um Story só relê o link, a hora e o tipo.
 
 ### Etapa de armazenamento de mídia (Cloudflare R2)
 

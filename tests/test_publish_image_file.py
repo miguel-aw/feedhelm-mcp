@@ -114,7 +114,7 @@ async def test_tools_are_listed_only_with_the_capability_and_labelled(canary: st
         assert "default" not in tools[name].input_schema["properties"]["is_ai_generated"]
         assert "is_ai_generated" in tools[name].input_schema["required"]
     carousel = tools["publish_carousel_file"].input_schema["properties"]["file_paths"]
-    assert carousel["minItems"] == 2 and carousel["maxItems"] == 10
+    assert carousel["minItems"] == 2 and carousel["maxItems"] == 20
     assert carousel["items"]["maxLength"] == 1024
 
 

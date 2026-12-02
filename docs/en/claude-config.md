@@ -10,7 +10,7 @@ The server speaks MCP over stdio, so any MCP app can launch it. This page covers
 
 **Why `--with keyring`?** `uvx` runs the server in an isolated environment without the `keyring` package, so a token saved in your system keychain would be invisible ("No access token is saved yet"). Keep `--with keyring` in the command (or use the `keyring` extra).
 
-**Files from your computer need the `s3` extra.** The plain command above is enough for everything that uses public links. To publish a picture, a carousel or a Reel from a file on your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`), the server also needs the optional upload add-on, and your own storage bucket (see `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` instead of `--from feedhelm-mcp`, for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Without it, `feedhelm doctor` shows a warning for media storage and the tool answers that the add-on is missing; nothing is uploaded.
+**Files from your computer need the `s3` extra.** The plain command above is enough for everything that uses public links. To publish a picture, a carousel or a Reel from a file on your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`, `publish_story_file`), the server also needs the optional upload add-on, and your own storage bucket (see `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` instead of `--from feedhelm-mcp`, for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Without it, `feedhelm doctor` shows a warning for media storage and the tool answers that the add-on is missing; nothing is uploaded.
 
 ## Find your uvx
 

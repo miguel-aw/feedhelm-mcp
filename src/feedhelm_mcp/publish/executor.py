@@ -25,9 +25,10 @@ from feedhelm_mcp.graph.errors import (
 )
 from feedhelm_mcp.publish.builder import ContainerParams, carousel_params
 from feedhelm_mcp.publish.deps import PublishDeps
+from feedhelm_mcp.publish.extras_errors import rejection_key, reworded
 from feedhelm_mcp.publish.flow import Action, JobKind, JobState, next_action
 from feedhelm_mcp.publish.jobs import JobRecord, PublishJobs
-from feedhelm_mcp.publish.readback import Verification, read_back
+from feedhelm_mcp.publish.readback import Verification, read_back, read_back_story
 from feedhelm_mcp.publish.reconcile import RECONCILE_SKEW_SECONDS, reconcile
 from feedhelm_mcp.safety.facade import GraphWriter
 from feedhelm_mcp.safety.problems import SafetyProblem
@@ -62,6 +63,7 @@ class ContainerPlan:
     children: tuple[ContainerParams, ...] = ()
     caption: str = ""
     ai: bool = False
+    parent_extras: ContainerParams = field(default_factory=dict)  # carousel parent only
 
 
 @dataclass(frozen=True)
@@ -208,7 +210,10 @@ class PublishExecutor:
             response = await self._writer(run).post(self._ig, "media", data=data, account_key=self._ig)
             return _id_of(response)
         except GraphError as exc:
-            self._jobs.mark_failed(run.job_id, exc.hint_key)
+            key = rejection_key(exc, data)
+            self._jobs.mark_failed(run.job_id, key or exc.hint_key)
+            if key is not None:
+                raise reworded(exc, key) from exc
             raise
 
     async def _upload(self, job: JobRecord, run: _Run) -> StepReport | None:
@@ -243,7 +248,7 @@ class PublishExecutor:
             waiting = await self._wait_for_video_children(job, run, plan)
             if waiting is not None:
                 return waiting
-            data = carousel_params(list(job.child_ids), plan.caption, ai=plan.ai)
+            data = carousel_params(list(job.child_ids), plan.caption, ai=plan.ai, extras=plan.parent_extras)
         else:
             if plan.params is None:
                 raise GraphUsageError("the plan has no container parameters")
@@ -373,15 +378,20 @@ class PublishExecutor:
 
     async def _read_back(self, job: JobRecord, run: _Run) -> StepReport | None:
         sent = run.plan.caption if run.plan is not None else None
-        verdict = await read_back(
-            self._reader,
-            str(job.media_id),
-            self._settings.graph_host,
-            sent,
-            job.config_issue,
-            account_key=self._ig,
-            expected_product="REELS" if job.kind in ("reel_url", "reel_file", "reel_resumable") else None,
-        )
+        if job.kind in ("story_url", "story_file"):
+            verdict = await read_back_story(
+                self._reader, str(job.media_id), self._settings.graph_host, account_key=self._ig
+            )
+        else:
+            verdict = await read_back(
+                self._reader,
+                str(job.media_id),
+                self._settings.graph_host,
+                sent,
+                job.config_issue,
+                account_key=self._ig,
+                expected_product="REELS" if job.kind in ("reel_url", "reel_file", "reel_resumable") else None,
+            )
         run.verification = verdict
         self._jobs.mark_verified(
             job.job_id,

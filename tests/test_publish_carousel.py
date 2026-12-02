@@ -42,9 +42,9 @@ async def test_schema_bounds_the_items_array(canary: str, fake_graph: respx.Mock
     rig = PublishToolRig(canary)
     tool = next(t_ for t_ in await rig.tools() if t_.name == "publish_carousel")
     items = tool.input_schema["properties"]["items"]
-    assert items["minItems"] == 2 and items["maxItems"] == 10
+    assert items["minItems"] == 2 and items["maxItems"] == 20
     assert {"items", "is_ai_generated"} <= set(tool.input_schema["required"])
-    for count in (1, 11):
+    for count in (1, 21):
         result = await rig.call("publish_carousel", {"items": _items(count), "is_ai_generated": True})
         assert result.is_error
     assert not fake_graph.calls

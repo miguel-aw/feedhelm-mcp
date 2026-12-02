@@ -27,7 +27,15 @@ type JobState = Literal[
     "unknown",
 ]
 type JobKind = Literal[
-    "image", "carousel", "reel_url", "reel_file", "reel_resumable", "image_file", "carousel_file"
+    "image",
+    "carousel",
+    "reel_url",
+    "reel_file",
+    "reel_resumable",
+    "image_file",
+    "carousel_file",
+    "story_url",
+    "story_file",
 ]
 type Action = Literal[
     "UPLOAD",
@@ -45,7 +53,7 @@ type Action = Literal[
     "DONE",
 ]
 
-_FILE_KINDS: frozenset[str] = frozenset({"reel_file", "image_file", "carousel_file"})
+_FILE_KINDS: frozenset[str] = frozenset({"reel_file", "image_file", "carousel_file", "story_file"})
 _CAROUSEL_KINDS: frozenset[str] = frozenset({"carousel", "carousel_file"})
 _CONTAINER_STATES: frozenset[str] = frozenset({"container_created", "processing", "publishing", "unknown"})
 

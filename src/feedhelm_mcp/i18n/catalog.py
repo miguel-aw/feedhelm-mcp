@@ -719,6 +719,20 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "inteiro, a legenda voltou, e os três slides aparecem na ordem certa com o rótulo de IA. "
         "PNG, limites de tamanho e apagar o post pela ferramenta não foram testados ao vivo.",
     },
+    "verified.note_live_publish_story_file": {
+        "en": "A 1080x1920 JPEG from the local disk was published once as a Story on this login path: a "
+        "dry run first, then one real call through the owner's own bucket. The tool said plainly that "
+        "it could not read the AI label or the caption back (the API gives no read-back for Stories), "
+        "but the Story in the Instagram app shows the AI info label under the account name, so the "
+        "label does appear when is_ai_generated is sent. The Story expired on its own. Not tried live: "
+        "publish_story by link, a Story video.",
+        "pt-BR": "Um JPEG 1080x1920 do disco local foi publicado uma vez como Story neste tipo de login: "
+        "primeiro uma simulação, depois uma chamada real pelo bucket do próprio dono. A ferramenta "
+        "disse com clareza que não conseguiu reler o rótulo de IA nem a legenda (a API não permite "
+        "reler Stories), mas o Story no app do Instagram mostra o rótulo de informação de IA sob o "
+        "nome da conta, então o rótulo aparece quando is_ai_generated é enviado. O Story expirou "
+        "sozinho. Não testados ao vivo: publish_story por link, vídeo em Story.",
+    },
     "verified.note_live_publish_image": {
         "en": "One approved test image was published once on this login path (a dry run came first); "
         "the AI label read back true and the caption was attached. Only this one call was tried.",
@@ -881,6 +895,40 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "en": "Something unexpected happened. The details line below can help whoever supports you.",
         "pt-BR": "Aconteceu algo inesperado. A linha de detalhes abaixo pode ajudar quem for te dar suporte.",
     },
+    "fix.publish_extras_rejected": {
+        "en": "Instagram refused one of the optional settings (people tags, place, collaborators, cover, "
+        "trial Reel or partnership label). Try again without them, one at a time, to find the one it "
+        "dislikes. Nothing was posted.",
+        "pt-BR": "O Instagram recusou uma das opções extras (marcação de pessoas, lugar, colaboradores, "
+        "capa, Reel de teste ou etiqueta de parceria). Tente de novo sem elas, uma de cada vez, para achar "
+        "a que ele não aceita. Nada foi publicado.",
+    },
+    "fix.publish_location_invalid": {
+        "en": "Instagram does not accept that place: it must be the id of a Facebook Page that has a "
+        "location. Nothing was posted.",
+        "pt-BR": "O Instagram não aceita esse lugar: precisa ser o número de uma Página do Facebook com "
+        "localização. Nada foi publicado.",
+    },
+    "fix.publish_partnership_not_eligible": {
+        "en": "Instagram says this account is not eligible for branded content. Turn on the branded "
+        "content tools in the Instagram app first. Nothing was posted.",
+        "pt-BR": "O Instagram diz que esta conta não pode fazer conteúdo de marca. Ligue antes as "
+        "ferramentas de conteúdo de marca no app do Instagram. Nada foi publicado.",
+    },
+    "fix.publish_partnership_sponsor": {
+        "en": "Instagram cannot tag that sponsor: it must be a professional account and not blocked. "
+        "Nothing was posted.",
+        "pt-BR": "O Instagram não consegue marcar esse patrocinador: precisa ser uma conta profissional e "
+        "não estar bloqueada. Nada foi publicado.",
+    },
+    "fix.publish_partnership_too_many": {
+        "en": "A post can name at most 2 sponsors. Nothing was posted.",
+        "pt-BR": "Um post pode citar no máximo 2 patrocinadores. Nada foi publicado.",
+    },
+    "fix.publish_partnership_self": {
+        "en": "Your own account cannot be named as the sponsor. Nothing was posted.",
+        "pt-BR": "A sua própria conta não pode ser citada como patrocinadora. Nada foi publicado.",
+    },
     "fix.invalid_request": {
         "en": "Instagram did not accept this request. Check that the post or comment number is right "
         "and try again; if it keeps happening, run feedhelm doctor in your terminal.",
@@ -933,8 +981,8 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "menções) e tente de novo.",
     },
     "fix.publish_carousel_count": {
-        "en": "A carousel needs between 2 and 10 items. Adjust the list and try again.",
-        "pt-BR": "Um carrossel precisa ter entre 2 e 10 itens. Ajuste a lista e tente de novo.",
+        "en": "A carousel needs between 2 and 20 items. Adjust the list and try again.",
+        "pt-BR": "Um carrossel precisa ter entre 2 e 20 itens. Ajuste a lista e tente de novo.",
     },
     "fix.publish_upload_failed": {
         "en": "Instagram could not finish receiving the media. Check that the link works and try "
@@ -966,6 +1014,128 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "en": "The post is live, but tagging some people did not work. Check the post in the Instagram app.",
         "pt-BR": "O post está no ar, mas a marcação de algumas pessoas não funcionou. Confira o post no app "
         "do Instagram.",
+    },
+    "publish.surface_image": {
+        "en": "a single-picture post",
+        "pt-BR": "um post de uma foto",
+    },
+    "publish.surface_reel": {"en": "a Reel", "pt-BR": "um Reel"},
+    "publish.surface_carousel": {"en": "a carousel", "pt-BR": "um carrossel"},
+    "publish.surface_story": {"en": "a Story", "pt-BR": "um Story"},
+    "publish.extra_not_for": {
+        "en": "{param} cannot be used on {where}: Instagram does not allow it there. Remove it and try "
+        "again. Nothing was sent.",
+        "pt-BR": "{param} não pode ser usado em {where}: o Instagram não permite aí. Tire esse campo e "
+        "tente de novo. Nada foi enviado.",
+    },
+    "publish.extra_tag_position_needed": {
+        "en": "Every person tagged in a picture needs a position: give x and y between 0 and 1 (0 is the "
+        "left or top edge).",
+        "pt-BR": "Cada pessoa marcada em uma foto precisa de uma posição: informe x e y entre 0 e 1 (0 é a "
+        "borda esquerda ou de cima).",
+    },
+    "publish.extra_tag_position_pair": {
+        "en": "Give both x and y for a tag, or neither.",
+        "pt-BR": "Informe x e y juntos em uma marcação, ou nenhum dos dois.",
+    },
+    "publish.extra_tag_position_reel": {
+        "en": "People tagged in a Reel have no position: leave x and y out.",
+        "pt-BR": "Pessoas marcadas em um Reel não têm posição: tire x e y.",
+    },
+    "publish.extra_duplicate": {
+        "en": "The same username or id appears twice in a list. Remove the repeat.",
+        "pt-BR": "O mesmo usuário ou número aparece duas vezes em uma lista. Tire a repetição.",
+    },
+    "publish.partnership_needs_facebook_login": {
+        "en": "The partnership label (paid partnership, sponsor accounts) only works with Facebook Login, "
+        "and this setup uses Instagram Login. It is a legal disclosure, so it was not dropped quietly: "
+        "nothing was sent. Publish without it only if the post is not paid or sponsored.",
+        "pt-BR": "A etiqueta de parceria (parceria paga, contas patrocinadoras) só funciona com o Login do "
+        "Facebook, e esta configuração usa o Login do Instagram. É um aviso legal, então ela não foi "
+        "ignorada em silêncio: nada foi enviado. Publique sem ela só se o post não for pago nem "
+        "patrocinado.",
+    },
+    "publish.cover_problem": {
+        "en": "The cover link: {reason}",
+        "pt-BR": "O link da capa: {reason}",
+    },
+    "publish.cover_both": {
+        "en": "Give either a cover file (cover_file_path) or a cover link (cover_url), not both.",
+        "pt-BR": "Informe um arquivo de capa (cover_file_path) ou um link de capa (cover_url), não os dois.",
+    },
+    "publish.cover_needs_bucket": {
+        "en": "A cover from a file needs your storage bucket, and the direct upload route has none. Use a "
+        "cover link (cover_url) instead.",
+        "pt-BR": "Uma capa vinda de arquivo precisa do seu bucket de armazenamento, e a rota de envio direto "
+        "não tem um. Use um link de capa (cover_url).",
+    },
+    "publish.pv_people": {
+        "en": "Tags {count} people: {names}. Instagram notifies them.",
+        "pt-BR": "Marca {count} pessoas: {names}. O Instagram avisa cada uma.",
+    },
+    "publish.pv_place": {
+        "en": "Tags the place with id {place}. It must be a Facebook Page that has a location.",
+        "pt-BR": "Marca o lugar de número {place}. Precisa ser uma Página do Facebook com localização.",
+    },
+    "publish.pv_collab": {
+        "en": "Invites {count} collaborators: {names}. The invitations go to other people, who are notified "
+        "and can accept or decline.",
+        "pt-BR": "Convida {count} colaboradores: {names}. Os convites vão para outras pessoas, que são "
+        "avisadas e podem aceitar ou recusar.",
+    },
+    "publish.pv_cover_url": {
+        "en": "Uses the picture at {host} as the Reel cover.",
+        "pt-BR": "Usa a imagem de {host} como capa do Reel.",
+    },
+    "publish.pv_cover_file": {
+        "en": "Uploads a picture from your computer to your own bucket and uses it as the Reel cover.",
+        "pt-BR": "Envia uma imagem do seu computador para o seu bucket e a usa como capa do Reel.",
+    },
+    "publish.pv_trial": {
+        "en": "Trial Reel: shown only to people who do not follow you yet. Graduation: {how}.",
+        "pt-BR": "Reel de teste: aparece só para quem ainda não te segue. Passagem para os seguidores: "
+        "{how}.",
+    },
+    "publish.pv_trial_manual": {
+        "en": "you choose it in the Instagram app",
+        "pt-BR": "você escolhe no app do Instagram",
+    },
+    "publish.pv_trial_ss_performance": {
+        "en": "Instagram does it by itself if the Reel does well",
+        "pt-BR": "o Instagram faz sozinho se o Reel for bem",
+    },
+    "publish.pv_partnership": {
+        "en": "Adds the Paid partnership label. This is a legal disclosure that the post is paid or "
+        "sponsored.",
+        "pt-BR": "Coloca a etiqueta de Parceria paga. É um aviso legal de que o post é pago ou patrocinado.",
+    },
+    "publish.pv_partnership_with": {
+        "en": "Adds the Paid partnership label and names the sponsor accounts {sponsors}, who are notified. "
+        "This is a legal disclosure that the post is paid or sponsored.",
+        "pt-BR": "Coloca a etiqueta de Parceria paga e cita as contas patrocinadoras {sponsors}, que são "
+        "avisadas. É um aviso legal de que o post é pago ou patrocinado.",
+    },
+    "publish.pv_story": {
+        "en": "A Story has no caption and disappears after 24 hours. Instagram lets this program read back "
+        "only its link and type, so the AI label cannot be checked afterwards. Meta's reference does not "
+        "list the AI label for Stories, but it was seen once in the Instagram app on a Story; through the "
+        "API it stays unverified.",
+        "pt-BR": "Um Story não tem legenda e some depois de 24 horas. O Instagram só deixa este programa "
+        "reler o link e o tipo dele, então o selo de IA não pode ser conferido depois. A referência da "
+        "Meta não lista o selo de IA para Stories, mas ele foi visto uma vez no app do Instagram em um "
+        "Story; pela API continua não verificado.",
+    },
+    "publish.story_not_read_back": {
+        "en": "Stories are not read back like posts: the AI label could not be checked here and Stories have "
+        "no caption to check. Open the Story in the Instagram app within 24 hours to see it.",
+        "pt-BR": "Stories não são relidos como posts: o selo de IA não pôde ser conferido aqui e Stories não "
+        "têm legenda para conferir. Abra o Story no app do Instagram em até 24 horas para vê-lo.",
+    },
+    "publish.story_product_mismatch": {
+        "en": "The item is live, but Instagram does not list it as a Story. Open the Instagram app to see "
+        "how it was posted.",
+        "pt-BR": "O item está no ar, mas o Instagram não o lista como Story. Abra o app do Instagram para "
+        "ver como ele foi publicado.",
     },
     "publish.readback_failed": {
         "en": "The post went out, but it could not be checked afterwards. Look at it in the Instagram app to "
@@ -2822,8 +2992,8 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "pt-BR": "Agendado para {when}. Deixe o computador ligado e acordado nesse horário.",
     },
     "sched.need_one_image_source": {
-        "en": "Give either one image link (image_url) or a list of 2 to 10 items, not both and not neither.",
-        "pt-BR": "Informe um link de imagem (image_url) ou uma lista de 2 a 10 itens, não os dois e não "
+        "en": "Give either one image link (image_url) or a list of 2 to 20 items, not both and not neither.",
+        "pt-BR": "Informe um link de imagem (image_url) ou uma lista de 2 a 20 itens, não os dois e não "
         "nenhum.",
     },
     "sched.need_one_video_source": {

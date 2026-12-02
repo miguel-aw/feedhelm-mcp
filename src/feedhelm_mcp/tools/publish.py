@@ -10,11 +10,23 @@ from pydantic import Field
 
 from feedhelm_mcp.config.settings import Settings
 from feedhelm_mcp.publish.deps import PublishDeps
+from feedhelm_mcp.publish.extras import with_extras
 from feedhelm_mcp.publish.limits_table import CAPTION_LIMITS, CAROUSEL_MAX_ITEMS, CAROUSEL_MIN_ITEMS
 from feedhelm_mcp.publish.urls import MAX_URL_CHARS
 from feedhelm_mcp.safety.wiring import GuardPort
 from feedhelm_mcp.tools.descriptions import describe, title
 from feedhelm_mcp.tools.inputs import ConfirmToken, DryRun, IdemKey
+from feedhelm_mcp.tools.publish_extras import (
+    Collaborators,
+    CoverUrl,
+    LocationId,
+    PaidPartnership,
+    SponsorIds,
+    TrialGraduation,
+    UserTags,
+    attach_extras,
+    build_extras,
+)
 from feedhelm_mcp.tools.publish_models import CarouselItem, PublishResult
 from feedhelm_mcp.tools.publish_requests import (
     build_carousel_request,
@@ -84,17 +96,32 @@ def publish_specs(rt: ReadRuntime, guard: GuardPort, settings: Settings, deps: P
         is_ai_generated: AiFlag,
         caption: Caption = "",
         alt_text: AltText = None,
+        user_tags: UserTags = None,
+        location_id: LocationId = None,
+        collaborators: Collaborators = None,
+        is_paid_partnership: PaidPartnership = False,
+        branded_content_sponsor_ids: SponsorIds = None,
         dry_run: DryRun = False,
         confirm_token: ConfirmToken = None,
         idempotency_key: IdemKey = None,
     ) -> PublishResult:
+        extras = build_extras(
+            "image",
+            lang=rt.lang,
+            graph_host=settings.graph_host,
+            user_tags=user_tags,
+            location_id=location_id,
+            collaborators=collaborators,
+            paid_partnership=is_paid_partnership,
+            sponsor_ids=branded_content_sponsor_ids,
+        )
         args = {
             "image_url": image_url,
             "caption": caption,
             "is_ai_generated": is_ai_generated,
             "alt_text": alt_text,
         }
-        request = build_image_request(args)
+        request = attach_extras(build_image_request(with_extras(args, extras)), extras, rt.lang)
         return await service.run(
             request, dry_run=dry_run, confirm_token=confirm_token, idempotency_key=idempotency_key
         )
@@ -106,14 +133,26 @@ def publish_specs(rt: ReadRuntime, guard: GuardPort, settings: Settings, deps: P
         ],
         is_ai_generated: AiFlag,
         caption: Caption = "",
+        location_id: LocationId = None,
+        collaborators: Collaborators = None,
+        is_paid_partnership: PaidPartnership = False,
+        branded_content_sponsor_ids: SponsorIds = None,
         dry_run: DryRun = False,
         confirm_token: ConfirmToken = None,
         idempotency_key: IdemKey = None,
     ) -> PublishResult:
-        shown = [item.model_dump() for item in items]
-        request = build_carousel_request(
-            {"items": shown, "caption": caption, "is_ai_generated": is_ai_generated}
+        extras = build_extras(
+            "carousel",
+            lang=rt.lang,
+            graph_host=settings.graph_host,
+            location_id=location_id,
+            collaborators=collaborators,
+            paid_partnership=is_paid_partnership,
+            sponsor_ids=branded_content_sponsor_ids,
         )
+        shown = [item.model_dump() for item in items]
+        args = {"items": shown, "caption": caption, "is_ai_generated": is_ai_generated}
+        request = attach_extras(build_carousel_request(with_extras(args, extras)), extras, rt.lang)
         return await service.run(
             request, dry_run=dry_run, confirm_token=confirm_token, idempotency_key=idempotency_key
         )
@@ -126,19 +165,37 @@ def publish_specs(rt: ReadRuntime, guard: GuardPort, settings: Settings, deps: P
         thumb_offset_ms: Annotated[
             int | None, Field(default=None, ge=0, description="Cover frame, in milliseconds")
         ] = None,
+        cover_url: CoverUrl = None,
+        user_tags: UserTags = None,
+        location_id: LocationId = None,
+        collaborators: Collaborators = None,
+        trial_graduation_strategy: TrialGraduation = None,
+        is_paid_partnership: PaidPartnership = False,
+        branded_content_sponsor_ids: SponsorIds = None,
         dry_run: DryRun = False,
         confirm_token: ConfirmToken = None,
         idempotency_key: IdemKey = None,
     ) -> PublishResult:
-        request = build_reel_url_request(
-            {
-                "video_url": video_url,
-                "caption": caption,
-                "is_ai_generated": is_ai_generated,
-                "share_to_feed": share_to_feed,
-                "thumb_offset_ms": thumb_offset_ms,
-            }
+        extras = build_extras(
+            "reel",
+            lang=rt.lang,
+            graph_host=settings.graph_host,
+            user_tags=user_tags,
+            location_id=location_id,
+            collaborators=collaborators,
+            cover_url=cover_url,
+            trial_graduation=trial_graduation_strategy,
+            paid_partnership=is_paid_partnership,
+            sponsor_ids=branded_content_sponsor_ids,
         )
+        args = {
+            "video_url": video_url,
+            "caption": caption,
+            "is_ai_generated": is_ai_generated,
+            "share_to_feed": share_to_feed,
+            "thumb_offset_ms": thumb_offset_ms,
+        }
+        request = attach_extras(build_reel_url_request(with_extras(args, extras)), extras, rt.lang)
         return await service.run(
             request, dry_run=dry_run, confirm_token=confirm_token, idempotency_key=idempotency_key
         )

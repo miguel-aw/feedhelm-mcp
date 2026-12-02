@@ -49,6 +49,7 @@ class PublishRequest:
     expected_children: int = 0
     preview_fields: dict[str, Any] = field(default_factory=dict)
     uploader: Uploader | None = None  # local-file Reels only: built per job, holds the file
+    cover_url: str | None = None  # a Reel cover link: checked like the media links, named in its refusal
 
 
 @dataclass
@@ -86,6 +87,11 @@ class PublishService:
             if len(request.urls) == 1:
                 raise ToolProblem(key)
             raise ToolProblem("publish.item_problem", position=position, reason=t(key, self._rt.lang))
+        if request.cover_url is not None:
+            verdict = await check_public_url(request.cover_url, self._deps.resolver)
+            if not verdict.ok:
+                reason = t(verdict.problem_key or "publish.url_unresolvable", self._rt.lang)
+                raise ToolProblem("publish.cover_problem", reason=reason)
 
     async def _quota(self, reader: ReadOnlyGraph) -> PublishingLimit | None:
         try:
@@ -151,7 +157,7 @@ class PublishService:
     def _failure_text(self, request: PublishRequest, key: str, job_id: str) -> str:
         """The plain failure text; a local-file job that left a file behind also says so."""
         text = t(key, self._rt.lang)
-        if request.kind not in ("reel_file", "image_file", "carousel_file"):
+        if request.kind not in ("reel_file", "image_file", "carousel_file", "story_file"):
             return text
         job = self._deps.jobs.store().get(job_id)
         if key in PUBLIC_URL_PROBLEMS or (job is not None and job.object_key is not None):

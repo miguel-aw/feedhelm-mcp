@@ -82,7 +82,7 @@ Todos os erros que a ferramenta reconhece. Um `*` na primeira coluna quer dizer 
 | `* / 2207005` | O Instagram só aceita imagens JPEG em publicações. | Converta a imagem para JPEG e tente de novo. |
 | `* / 2207009` | O formato da imagem não é aceito. | Use uma proporção entre 4:5 (em pé) e 1,91:1 (deitada). |
 | `* / 2207010` | A legenda não foi aceita. | Encurte (no máximo 2.200 caracteres, 30 hashtags e 20 menções). |
-| `* / 2207028` | Um carrossel precisa ter entre 2 e 10 itens. | Ajuste a lista e tente de novo. |
+| `* / 2207028` | Um carrossel precisa ter entre 2 e 20 itens. | Ajuste a lista e tente de novo. |
 | `* / 2207053` | O Instagram não conseguiu terminar de receber a mídia. | Confira se o link funciona e tente de novo em alguns minutos. |
 | `* / 2207032` | O Instagram não conseguiu terminar de receber a mídia. | Confira se o link funciona e tente de novo em alguns minutos. |
 | `* / 2207001` | O Instagram não conseguiu terminar de receber a mídia. | Confira se o link funciona e tente de novo em alguns minutos. |

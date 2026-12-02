@@ -22,8 +22,23 @@ def _alt(alt_text: str | None) -> ContainerParams:
     return {"alt_text": alt_text}
 
 
-def image_params(url: str, caption: str, *, ai: bool, alt_text: str | None = None) -> ContainerParams:
-    return {"image_url": url, "caption": caption, "is_ai_generated": ai, **_alt(alt_text)}
+def image_params(
+    url: str,
+    caption: str,
+    *,
+    ai: bool,
+    alt_text: str | None = None,
+    extras: ContainerParams | None = None,
+) -> ContainerParams:
+    return {"image_url": url, "caption": caption, "is_ai_generated": ai, **_alt(alt_text), **(extras or {})}
+
+
+def story_params(
+    url: str, kind: Literal["image", "video"], *, ai: bool, extras: ContainerParams | None = None
+) -> ContainerParams:
+    """A Story container: no caption (Meta's Story syntax has none), no alt text, no collaborators."""
+    source: ContainerParams = {"image_url": url} if kind == "image" else {"video_url": url}
+    return {"media_type": "STORIES", **source, "is_ai_generated": ai, **(extras or {})}
 
 
 def child_params(
@@ -35,7 +50,9 @@ def child_params(
     return {"is_carousel_item": True, "media_type": "VIDEO", "video_url": url}
 
 
-def carousel_params(child_ids: list[str], caption: str, *, ai: bool) -> ContainerParams:
+def carousel_params(
+    child_ids: list[str], caption: str, *, ai: bool, extras: ContainerParams | None = None
+) -> ContainerParams:
     if not CAROUSEL_MIN_ITEMS <= len(child_ids) <= CAROUSEL_MAX_ITEMS:
         raise ValueError(f"a carousel needs {CAROUSEL_MIN_ITEMS} to {CAROUSEL_MAX_ITEMS} items")
     return {
@@ -43,10 +60,13 @@ def carousel_params(child_ids: list[str], caption: str, *, ai: bool) -> Containe
         "children": ",".join(child_ids),
         "caption": caption,
         "is_ai_generated": ai,
+        **(extras or {}),
     }
 
 
-def resumable_reel_params(caption: str, *, ai: bool, share_to_feed: bool) -> ContainerParams:
+def resumable_reel_params(
+    caption: str, *, ai: bool, share_to_feed: bool, extras: ContainerParams | None = None
+) -> ContainerParams:
     """Route B container: no video_url, the file is sent to the container afterwards."""
     return {
         "media_type": "REELS",
@@ -54,6 +74,7 @@ def resumable_reel_params(caption: str, *, ai: bool, share_to_feed: bool) -> Con
         "caption": caption,
         "is_ai_generated": ai,
         "share_to_feed": share_to_feed,
+        **(extras or {}),
     }
 
 
@@ -64,6 +85,7 @@ def reel_params(
     ai: bool,
     share_to_feed: bool,
     thumb_offset_ms: int | None = None,
+    extras: ContainerParams | None = None,
 ) -> ContainerParams:
     params: ContainerParams = {
         "media_type": "REELS",
@@ -71,6 +93,7 @@ def reel_params(
         "caption": caption,
         "is_ai_generated": ai,
         "share_to_feed": share_to_feed,
+        **(extras or {}),
     }
     if thumb_offset_ms is not None:
         if thumb_offset_ms < 0:

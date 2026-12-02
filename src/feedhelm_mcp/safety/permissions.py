@@ -32,6 +32,8 @@ TOOL_REQUIREMENTS: Final[dict[str, Requirement]] = {
     "publish_reel": Requirement(_PUBLISH, False),
     "publish_reel_file": Requirement(_PUBLISH, False),
     "publish_image_file": Requirement(_PUBLISH, False),
+    "publish_story": Requirement(_PUBLISH, False),
+    "publish_story_file": Requirement(_PUBLISH, False),
     "publish_carousel_file": Requirement(_PUBLISH, False),
     "continue_publish": Requirement(_PUBLISH, False),
     "schedule_post": Requirement(_PUBLISH, False),

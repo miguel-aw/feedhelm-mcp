@@ -4,6 +4,22 @@ All notable changes to this project are written here. The format follows [Keep a
 
 Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 
+## [0.2.0] - 2026-12-02
+
+This release was built and tested against a fake Graph API, and the owner then tried a few parts live on 2026-12-02 (Facebook Login, a dry run first, then one real call each): see "Tried live" below. Everything else was not tried on a real account, and each such tool and setting says so ([EXPERIMENTAL]). Meta's media reference and publishing guide were re-read on 2026-12-02 for every limit below.
+
+### Added
+
+- **Stories: `publish_story` and `publish_story_file`.** Publish a Story (a picture or a video) from a public https link or from a JPEG, MP4 or MOV file on your computer through your own bucket. Same safety path as every publish tool: capability `publish`, dry run first, approval code tied to the content, exactly one `media_publish`, audit log, repeat check. A Story has no caption; it disappears after 24 hours; story videos are checked against the Story limits (3 to 60 seconds, 100 MB). Stories are not read back like posts, and the result says plainly what could not be checked (the AI label and the caption). The AI flag is sent as on every other post, but Meta's reference does not list it for Stories, so through the API it stays unverified. `publish_story_file` was tried live (see below); `publish_story` by link was not and stays [EXPERIMENTAL].
+- **Optional publish settings**, each only where Meta's reference allows it and refused with a plain message elsewhere, on `publish_image`, `publish_reel`, `publish_carousel` and the three file tools: people tags (`user_tags`, positions x and y for pictures), a place (`location_id`), collaborators (`collaborators`, up to 3; the dry run says the invitation goes to other people), a Reel cover (`cover_url`, or `cover_file_path` for a JPEG on your computer, uploaded next to the video and removed with it), a trial Reel (`trial_graduation_strategy`: `MANUAL` or `SS_PERFORMANCE`) and the partnership label (`is_paid_partnership`, `branded_content_sponsor_ids`, at most 2; Facebook Login only, refused on Instagram Login because it is a legal disclosure). Every setting is optional, shown in the dry run in plain words and covered by the approval code and the repeat check. Usernames and numbers pass a strict shape check. When Meta refuses a setting, the answer gives the reason in plain English or Portuguese (Meta's documented reasons for the place and the partnership label) and never Meta's own text. Scheduled posts do not take these settings. [EXPERIMENTAL]
+- **Tried live on 2026-12-02 (Facebook Login).** `publish_story_file`: a 1080x1920 JPEG from the local disk went through the bucket route and was published as a Story (it expired on its own after 24 hours). The tool said plainly that it could not read the AI label or the caption back, but the Story in the Instagram app shows the "AI info" label under the account name, so the label does appear when `is_ai_generated` is sent. It now has a "works" row in the [verified matrix](docs/VERIFIED.md) and no longer carries [EXPERIMENTAL]. `publish_image_file` with `user_tags` (one username, x 0.5 y 0.5) and `collaborators` (one username): published once, the AI label and caption read back, the post showed the tag and a pending collaborator invitation (not accepted or declined; the post was then deleted in the app, which cancels the invitation). These two parameters were tried live on a picture only; `location_id`, the Reel `cover_url`, trial Reels, mixed carousels, the partnership label, `publish_story` by link, a Story video and collaborator acceptance were not tried.
+- **Mixed carousels from files.** `publish_carousel_file` takes JPEG pictures and MP4 or MOV videos in any order (videos are checked against the Reels limits and waited for before the carousel is made).
+
+### Changed
+
+- **Carousels take up to 20 items**, pictures and videos mixed, as Meta's guide says (it was 10). Only 2 and 3 items were tried live, so more than 10 is untested.
+- The permission map, the verified matrix (two new rows, not tested) and the tool tests know the two Story tools.
+
 ## [0.1.4] - 2026-12-02
 
 ### Changed

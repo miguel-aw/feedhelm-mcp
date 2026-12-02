@@ -37,8 +37,8 @@ def test_caption_limits_share_one_source() -> None:
 
 
 def test_carousel_bounds_and_provenance() -> None:
-    assert (lt.CAROUSEL_MIN_ITEMS, lt.CAROUSEL_MAX_ITEMS) == (2, 10)
-    assert lt.LIMITS_CHECKED_ON == "2026-11-20"
+    assert (lt.CAROUSEL_MIN_ITEMS, lt.CAROUSEL_MAX_ITEMS) == (2, 20)
+    assert lt.LIMITS_CHECKED_ON == "2026-12-02"
     assert lt.LIMITS_SOURCE_URL.startswith("https://developers.facebook.com/")
 
 

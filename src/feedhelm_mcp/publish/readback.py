@@ -29,6 +29,9 @@ W_CAPTION: Final = "publish.caption_not_attached"
 W_TAGGING: Final = "publish.user_tagging_failed"
 W_READBACK: Final = "publish.readback_failed"
 W_PRODUCT: Final = "publish.reel_product_mismatch"
+W_STORY_UNREAD: Final = "publish.story_not_read_back"
+W_STORY_PRODUCT: Final = "publish.story_product_mismatch"
+STORY_FIELDS: Final = ("id", "permalink", "timestamp")
 
 type AiLabel = Literal["true", "false", "not_returned"]
 type CaptionState = Literal["yes", "no", "not_checkable"]
@@ -87,7 +90,10 @@ def _product_check(raw: Mapping[str, Any], expected: str | None, graph_host: str
 
 
 def _warnings(
-    ai: AiLabel, caption: CaptionState, issue: str | None, product: ProductCheck = "not_applicable"
+    ai: AiLabel,
+    caption: CaptionState,
+    issue: str | None,
+    product: ProductCheck = "not_applicable",
 ) -> tuple[str, ...]:
     found: list[str] = []
     if ai == "false":
@@ -148,4 +154,33 @@ async def read_back(
         )
     return build_verification(
         response.data, sent_caption, config_issue, expected_product=expected_product, graph_host=graph_host
+    )
+
+
+async def read_back_story(
+    reader: GraphReader, media_id: str, graph_host: str, *, account_key: str
+) -> Verification:
+    """Read a just-published Story back as far as Meta allows: link, time and (Facebook Login) product type.
+
+    Stories are not read back like feed posts. The AI label and a caption are NOT requested (the media
+    reference does not list them for Stories, and one unsupported field would fail the whole read), so
+    the verdict always says so. The Story is live whatever happens here.
+    """
+    fields = STORY_FIELDS + ((PRODUCT_FIELD,) if graph_host == FACEBOOK_LOGIN_HOST else ())
+    try:
+        response = await reader.get(media_id, params={"fields": ",".join(fields)}, account_key=account_key)
+    except GraphError:
+        return Verification(
+            ai_label="not_returned", caption_attached="not_checkable", warnings=(W_READBACK, W_STORY_UNREAD)
+        )
+    raw = response.data
+    product = _product_check(raw, "STORY", graph_host)
+    extra = (W_STORY_PRODUCT,) if product == "no" else ()
+    return Verification(
+        ai_label="not_returned",
+        caption_attached="not_checkable",
+        permalink=_permalink(raw),
+        product_type=_product(raw),
+        product_check=product,
+        warnings=(W_STORY_UNREAD, *extra),
     )

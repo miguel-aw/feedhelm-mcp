@@ -24,6 +24,8 @@ PUBLISH_TOOLS = {
     "publish_reel_file",
     "publish_image_file",
     "publish_carousel_file",
+    "publish_story",
+    "publish_story_file",
 }
 CID = "17910000001"
 MID = "17920000001"

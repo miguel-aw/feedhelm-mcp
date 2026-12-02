@@ -16,9 +16,25 @@ from tests.test_safety_e2e import Rig
 
 BAD_NAME = re.compile(r"bulk|follow|mass|blast|unfollow|broadcast", re.IGNORECASE)
 RECIPIENT = re.compile(r"recipient|user_id|username|psid|^to$", re.IGNORECASE)
+# Every entry must carry maxItems (checked below). Carousel items: at most 20. The people lists of the
+# optional publish settings are bounded too: tags at most 20, collaborators at most 3, sponsors at most 2.
+# They hold public usernames or ids for ONE post the person asked for; none of them is a message recipient.
 ARRAY_ALLOWLIST: frozenset[tuple[str, str]] = frozenset(
-    {("publish_carousel", "items"), ("schedule_post", "items")}
-)  # at most 10 each
+    {
+        ("publish_carousel", "items"),
+        ("schedule_post", "items"),
+        *{
+            (tool, name)
+            for tool in ("publish_image", "publish_reel", "publish_story")
+            for name in ("user_tags",)
+        },
+        *{
+            (tool, name)
+            for tool in ("publish_image", "publish_reel", "publish_carousel")
+            for name in ("collaborators", "branded_content_sponsor_ids")
+        },
+    }
+)
 
 
 def _is_array(schema: dict[str, Any]) -> bool:
@@ -130,7 +146,7 @@ async def test_publish_tools_pass_the_scan_and_the_allowlisted_array_is_bounded(
     assert {t.name for t in tools} >= {"publish_carousel", "publish_image", "continue_publish"}
     assert scan_write_tools(tools) == []
     items = next(t for t in tools if t.name == "publish_carousel").input_schema["properties"]["items"]
-    assert items["minItems"] == 2 and items["maxItems"] == 10
+    assert items["minItems"] == 2 and items["maxItems"] == 20
 
 
 def test_an_allowlisted_array_without_maxitems_is_reported() -> None:

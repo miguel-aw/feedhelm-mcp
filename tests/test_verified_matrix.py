@@ -50,11 +50,12 @@ PHASE8_LIVE = {
     "cancel_scheduled": "2026-11-25",
     "reschedule_scheduled": "2026-11-25",
 }
-# File-publish tools verified live on 2026-11-30 (dry run first, then one real call each).
+# File-publish tools verified live: 2026-11-30, and the Story on 2026-12-02 (dry run, then one real call).
 FILE_PUBLISH_LIVE = {
     "publish_image_file": "2026-11-30",
     "publish_reel_file": "2026-11-30",
     "publish_carousel_file": "2026-11-30",
+    "publish_story_file": "2026-12-02",
 }
 PHASE7_TOOLS = frozenset(
     {
@@ -104,7 +105,7 @@ def tie_problems(flags: dict[str, bool]) -> list[str]:
 
 def test_every_listed_tool_has_exactly_one_row_and_no_row_is_stale() -> None:
     flags = listed_tools()
-    assert len(flags) == 34
+    assert len(flags) == 36
     tools = [row.tool for row in VERIFIED_MATRIX]
     assert len(tools) == len(set(tools)) and tools == sorted(tools)
     assert set(tools) == set(flags)

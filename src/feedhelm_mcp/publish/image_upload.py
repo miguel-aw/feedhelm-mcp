@@ -15,33 +15,27 @@ from feedhelm_mcp.publish.bucket import BucketConfig
 from feedhelm_mcp.publish.builder import ContainerParams
 from feedhelm_mcp.publish.deps import Uploader, UploadResult
 from feedhelm_mcp.publish.file_ports import FilePorts
-from feedhelm_mcp.publish.file_upload import put_and_check
+from feedhelm_mcp.publish.file_upload import KEY_SEPARATOR, put_and_check, remove_quietly
 from feedhelm_mcp.publish.jobs import JobRecord
 from feedhelm_mcp.publish.local_image import IMAGE_EXT
-from feedhelm_mcp.publish.object_store import IMAGE_CONTENT_TYPE
+from feedhelm_mcp.publish.object_store import IMAGE_CONTENT_TYPE, content_type_for
 from feedhelm_mcp.redact.redactor import REDACTED
-from feedhelm_mcp.safety.problems import SafetyProblem
-
-KEY_SEPARATOR = ","
 
 
 @dataclass(frozen=True)
 class ImageSource:
+    """One local file for a post: a JPEG picture, or (carousel children and Stories) an MP4 or MOV video."""
+
     path: Path
     sha256: str
     size: int
+    video: bool = False
+    ext: str = IMAGE_EXT
+    is_mov: bool = False
 
 
 def split_keys(object_key: str) -> list[str]:
     return [key for key in object_key.split(KEY_SEPARATOR) if key]
-
-
-async def _remove_quietly(ports: FilePorts, config: BucketConfig, keys: Sequence[str]) -> None:
-    for key in keys:
-        try:
-            await ports.store_factory(config).delete(key)
-        except SafetyProblem:
-            continue  # the bucket's expiry rule is the backstop
 
 
 def make_image_uploader(
@@ -66,15 +60,17 @@ def make_image_uploader(
                     path=source.path,
                     sha256=source.sha256,
                     size=source.size,
-                    ext=IMAGE_EXT,
-                    content_type=IMAGE_CONTENT_TYPE,
-                    content_prefix="image/",
+                    ext=source.ext,
+                    content_type=content_type_for(is_mov=source.is_mov)
+                    if source.video
+                    else IMAGE_CONTENT_TYPE,
+                    content_prefix="video/" if source.video else "image/",
                     placed=placed,
                 )
-                params["image_url"] = url
+                params["video_url" if source.video else "image_url"] = url
         except Exception:
             if len(sources) > 1:
-                await _remove_quietly(ports, config, placed)
+                await remove_quietly(ports, config, placed)
             raise
         joined = KEY_SEPARATOR.join(placed)
         masked = f"{REDACTED}/{placed[0]}" if len(placed) == 1 else f"{REDACTED}/{len(placed)} files"

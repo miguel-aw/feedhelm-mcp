@@ -34,6 +34,7 @@ NOTE_LIVE_PUBLISH_CAROUSEL: Final = "verified.note_live_publish_carousel"
 NOTE_LIVE_PUBLISH_IMAGE_FILE: Final = "verified.note_live_publish_image_file"
 NOTE_LIVE_PUBLISH_REEL_FILE: Final = "verified.note_live_publish_reel_file"
 NOTE_LIVE_PUBLISH_CAROUSEL_FILE: Final = "verified.note_live_publish_carousel_file"
+NOTE_LIVE_PUBLISH_STORY_FILE: Final = "verified.note_live_publish_story_file"
 NOTE_LIVE_DELETE_COMMENT: Final = "verified.note_live_delete_comment"
 NOTE_LIVE_DELETE_MEDIA: Final = "verified.note_live_delete_media"
 
@@ -110,6 +111,10 @@ VERIFIED_MATRIX: Final[tuple[Verified, ...]] = (
     ),
     _not_tested("publish_reel"),
     Verified("publish_reel_file", True, "2026-11-30", "facebook_login", "works", NOTE_LIVE_PUBLISH_REEL_FILE),
+    _not_tested("publish_story"),
+    Verified(
+        "publish_story_file", True, "2026-12-02", "facebook_login", "works", NOTE_LIVE_PUBLISH_STORY_FILE
+    ),
     _not_tested("read_conversation"),
     Verified("reply_to_comment", True, "2026-11-23", "facebook_login", "works", NOTE_LIVE_REPLY_TO_COMMENT),
     Verified(

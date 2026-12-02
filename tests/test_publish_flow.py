@@ -41,6 +41,7 @@ def test_vocabulary_is_complete() -> None:
     }  # fmt: skip
     assert set(get_args(JobKind.__value__)) == {
         "image", "carousel", "reel_url", "reel_file", "reel_resumable", "image_file", "carousel_file",
+        "story_url", "story_file",
     }  # fmt: skip
     assert set(get_args(Action.__value__)) == {
         "UPLOAD", "CREATE_CHILDREN", "CREATE_CONTAINER", "POLL", "WAIT", "REPORT_PROCESSING",

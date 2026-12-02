@@ -9,7 +9,7 @@ Unofficial MCP server for Instagram professional accounts, using the Instagram G
 
 ## Status
 
-Early development, version 0.1.4, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
+Early development, version 0.2.0, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
 
 ## What it does
 
@@ -114,7 +114,7 @@ The server speaks MCP over stdio, so any MCP app can launch it. These steps are 
 
 **Why `--with keyring`.** `uvx` runs the server in its own isolated environment, which does not include the `keyring` package. Without it the server cannot see a token saved in your system keychain and reports "No access token is saved yet". Keep `--with keyring` in the command (or use the `keyring` extra).
 
-**Files from your computer need the `s3` extra.** The plain command above is enough for everything that uses public links. To publish a picture, a carousel or a Reel from a file on your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`), the server also needs the optional upload add-on, and your own storage bucket (see `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` instead of `--from feedhelm-mcp`, for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Without it, `feedhelm doctor` shows a warning for media storage and the tool answers that the add-on is missing; nothing is uploaded. The guided setup can create the bucket with you: see [media storage](docs/en/media-storage.md) (optional; it may cost money above the free tier).
+**Files from your computer need the `s3` extra.** The plain command above is enough for everything that uses public links. To publish a picture, a carousel or a Reel from a file on your computer (`publish_image_file`, `publish_carousel_file`, `publish_reel_file`, `publish_story_file`), the server also needs the optional upload add-on, and your own storage bucket (see `feedhelm credentials`). Use `--from 'feedhelm-mcp[s3]'` instead of `--from feedhelm-mcp`, for example `uvx --with keyring --from 'feedhelm-mcp[s3]' feedhelm serve`. Without it, `feedhelm doctor` shows a warning for media storage and the tool answers that the add-on is missing; nothing is uploaded. The guided setup can create the bucket with you: see [media storage](docs/en/media-storage.md) (optional; it may cost money above the free tier).
 
 **Find your `uvx`.** Claude apps do not use your shell's PATH, so give the full path. On macOS or Linux run `which uvx`; on Windows run `where uvx`. Below, `/ABSOLUTE/PATH/TO/uvx` stands for that answer.
 
@@ -190,18 +190,22 @@ Publishing and undo tools do not appear until you list them in the `write_capabi
 
 | Tool | What it does | Label |
 |------|--------------|-------|
-| `publish_image` | Publishes one image from a public https link | writes (capability `publish`) |
-| `publish_carousel` | Publishes a carousel of 2 to 10 images or videos | writes (capability `publish`) |
+| `publish_image` | Publishes one image from a public https link; optional [EXPERIMENTAL] settings: people tags, place, collaborators, paid-content label | writes (capability `publish`) |
+| `publish_carousel` | Publishes a carousel of 2 to 20 images and videos, mixed; optional [EXPERIMENTAL] settings: place, collaborators, paid-content label (more than 10 items was never tried live) | writes (capability `publish`) |
 | `continue_publish` | Finishes a post that was still processing, by its job id | writes (capability `publish`) |
-| `publish_reel` | Publishes a Reel from a public video link | writes, [EXPERIMENTAL] |
+| `publish_reel` | Publishes a Reel from a public video link; optional [EXPERIMENTAL] settings: cover link, trial Reel, people tags, place, collaborators, paid-content label | writes, [EXPERIMENTAL] |
+| `publish_story` | Publishes a Story (picture or video) from a public https link; optional people tags; no caption; it cannot be read back like a post | writes, [EXPERIMENTAL] |
 | `publish_image_file` | Publishes one JPEG picture from a file on your computer, through your own storage bucket | writes |
-| `publish_carousel_file` | Publishes a carousel of 2 to 10 JPEG pictures from files on your computer, through your own storage bucket | writes |
-| `publish_reel_file` | Publishes a Reel from a video file on your computer, through your own storage bucket (the direct upload route is off by default and UNVERIFIED) | writes |
+| `publish_carousel_file` | Publishes a carousel of 2 to 20 items from files on your computer (JPEG pictures and MP4 or MOV videos, mixed), through your own storage bucket | writes |
+| `publish_reel_file` | Publishes a Reel from a video file on your computer, through your own storage bucket; the cover can be a JPEG file too (the direct upload route is off by default and UNVERIFIED) | writes |
+| `publish_story_file` | Publishes a Story from a JPEG or an MP4 or MOV file on your computer, through your own storage bucket | writes |
 | `schedule_post` | Queues an image or a carousel to be published later by a small helper on your Mac; the computer must be on, awake and logged in at that time | writes |
 | `schedule_reel` | Queues a Reel (video link or a file on your computer) to be published later by the same helper | writes, [EXPERIMENTAL] |
 | `list_scheduled` | Answers "what is scheduled?" in your local time, tells once what went out late or was missed, and shows how the helper is doing (never shows caption text) | read-only |
 | `reschedule_scheduled` | Moves a waiting (or missed) scheduled post to a new time; in confirm mode it needs an approval code | writes |
 | `cancel_scheduled` | Cancels a scheduled post that has not started yet; it needs no approval code because it only reduces what is posted | writes |
+
+The optional publish settings (people tags, place, collaborators, Reel cover, trial Reel, paid-content label) and Stories are new in 0.2.0 and were built and tested against a fake Graph; live on 2026-12-02 (Facebook Login) were only `publish_story_file`, and `user_tags` and `collaborators` on one picture; the [safety page](docs/en/safety.md) says what each one does, where Meta allows it and what was never tried live. Scheduled posts do not take these settings.
 | `delete_media` | Deletes one of your posts (Meta documents this only for accounts connected through Facebook Login; it cannot be undone) | writes, [EXPERIMENTAL] |
 | `set_comments_enabled` | Turns comments on or off for one post | writes, [EXPERIMENTAL] |
 | `reply_to_comment` | Replies publicly to one comment, one at a time | writes |

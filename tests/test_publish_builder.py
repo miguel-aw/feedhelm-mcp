@@ -61,13 +61,13 @@ def test_carousel_parent_keeps_order_and_flag() -> None:
     }
 
 
-@pytest.mark.parametrize("count", [0, 1, 11, 20])
+@pytest.mark.parametrize("count", [0, 1, 21, 30])
 def test_carousel_count_bounds(count: int) -> None:
     with pytest.raises(ValueError, match="carousel"):
         carousel_params([str(i) for i in range(count)], "cap", ai=True)
 
 
-@pytest.mark.parametrize("count", [2, 10])
+@pytest.mark.parametrize("count", [2, 10, 20])
 def test_carousel_count_edges_are_accepted(count: int) -> None:
     assert carousel_params([str(i) for i in range(count)], "cap", ai=True)["media_type"] == "CAROUSEL"
 

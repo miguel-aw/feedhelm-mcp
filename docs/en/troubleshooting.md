@@ -82,7 +82,7 @@ Every error the tool recognizes. A `*` in the first column means any code. If yo
 | `* / 2207005` | Instagram only accepts JPEG images for posts. | Convert the image to JPEG and try again. |
 | `* / 2207009` | The shape of the image is not accepted. | Use a ratio between 4:5 (tall) and 1.91:1 (wide). |
 | `* / 2207010` | The caption is not accepted. | Shorten it (at most 2,200 characters, 30 hashtags and 20 mentions). |
-| `* / 2207028` | A carousel needs between 2 and 10 items. | Adjust the list and try again. |
+| `* / 2207028` | A carousel needs between 2 and 20 items. | Adjust the list and try again. |
 | `* / 2207053` | Instagram could not finish receiving the media. | Check that the link works and try again in a few minutes. |
 | `* / 2207032` | Instagram could not finish receiving the media. | Check that the link works and try again in a few minutes. |
 | `* / 2207001` | Instagram could not finish receiving the media. | Check that the link works and try again in a few minutes. |

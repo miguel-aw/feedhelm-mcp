@@ -36,7 +36,7 @@ async def test_listed_only_with_publish_and_labelled(canary: str) -> None:
     assert {"publish_at", "is_ai_generated"} <= set(tool.input_schema["required"])
     assert "default" not in tool.input_schema["properties"]["is_ai_generated"]
     items = tool.input_schema["properties"]["items"]
-    assert any(b.get("maxItems") == 10 and b.get("minItems") == 2 for b in items["anyOf"])
+    assert any(b.get("maxItems") == 20 and b.get("minItems") == 2 for b in items["anyOf"])
 
 
 async def test_exactly_one_of_image_url_and_items(canary: str, fake_graph: respx.MockRouter) -> None:
