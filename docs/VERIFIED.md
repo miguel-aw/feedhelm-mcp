@@ -51,6 +51,11 @@ A tool counts as live tested when the owner tried it against a real account and 
 | Comment inbox for your assistant (level 2) | no | - | - | not tested | EXPERIMENTAL, not tested live: your assistant can read waiting comments and reply when you ask. |
 | AI-drafted replies (level 3, off by default) | no | - | - | not tested | EXPERIMENTAL, not tested live, off by default: drafted replies from your own program; this cannot be made injection-proof, only limited. |
 
+### Media storage stage (Cloudflare R2)
+
+- Guided media storage stage through Cloudflare R2: live tested 2026-12-02 by the owner in the English dashboard, on an account that already had R2 active, so no card was asked. Sign in, bucket (the form defaults were right), public development address, API token, blind key hand-off, then a real upload, public read and delete on the new bucket (HTTP 200); a token limited to one bucket was refused on another bucket.
+- Not verified: the Portuguese menu names, whether a brand new account is asked for a card, a custom domain, the lifecycle rule, and a run by a non-technical person.
+
 ## Português (Brasil)
 
 Uma ferramenta conta como testado ao vivo quando o dono a usou em uma conta real e anotou o que aconteceu; "funciona" exige uma data e o tipo de login usado. Uma ferramenta conferida em um só tipo de login diz isso: não há promessa para os outros. Uma ferramenta mantém o rótulo [EXPERIMENTAL] até a sua linha dizer que funciona, e um teste falha se o rótulo e esta tabela discordarem. Este arquivo só tem marcadores: nenhum nome de conta, número, link, caminho ou chave é escrito nele.
@@ -99,3 +104,8 @@ Uma ferramenta conta como testado ao vivo quando o dono a usou em uma conta real
 | Respostas automáticas pelas suas regras (nível 1) | sim | 2026-11-27 | Login do Facebook | funciona | Responde só a partir de regras que você escreveu, com limites rígidos. Uma resposta foi enviada a um comentário de uma segunda conta, e pausar e remover funcionaram. Só posts mais novos que autoreply_max_age_hours (padrão 24) são olhados. Não testado ao vivo: retomar depois de uma pausa, um comentário retido pelo filtro de assuntos sensíveis, e os níveis 2 e 3. |
 | Caixa de entrada de comentários para o seu assistente (nível 2) | não | - | - | não testado | EXPERIMENTAL, não testado ao vivo: seu assistente pode ler comentários em espera e responder quando você pedir. |
 | Respostas redigidas por IA (nível 3, desligado por padrão) | não | - | - | não testado | EXPERIMENTAL, não testado ao vivo, desligado por padrão: respostas redigidas pelo seu próprio programa; isso não tem como ficar à prova de injeção, só limitado. |
+
+### Etapa de armazenamento de mídia (Cloudflare R2)
+
+- Etapa guiada de armazenamento de mídia pelo Cloudflare R2: testada ao vivo em 2026-12-02 pelo dono, no painel em inglês, em uma conta que já tinha o R2 ativo, então nenhum cartão foi pedido. Entrar, bucket (os padrões do formulário estavam certos), endereço público de desenvolvimento, token de API, passagem cega das chaves, depois um envio, leitura pública e exclusão de verdade no bucket novo (HTTP 200); um token limitado a um bucket foi recusado em outro bucket.
+- Não verificado: os nomes dos menus em português, se uma conta nova em folha precisa de cartão, um domínio próprio, a regra de ciclo de vida e uma execução por uma pessoa não técnica.

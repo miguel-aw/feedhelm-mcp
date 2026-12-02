@@ -1581,6 +1581,20 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "pt-BR": "A área de transferência tem texto demais para ser uma credencial. Copie só o valor "
         "de novo. Nada foi salvo.",
     },
+    "creds.key.bad_shape": {
+        "en": "This does not look like an R2 key (expected {count} hexadecimal characters). Nothing was "
+        "saved. Copy the right value again. If your storage is not Cloudflare R2, run the same command "
+        "with --any-provider.",
+        "pt-BR": "Isto não parece uma chave do R2 (esperado: {count} caracteres hexadecimais). Nada foi "
+        "salvo. Copie o valor certo de novo. Se o seu armazenamento não é o Cloudflare R2, rode o mesmo "
+        "comando com --any-provider.",
+    },
+    "creds.key.looks_like_token": {
+        "en": 'This is probably the "Token value" (a Cloudflare API token), which is not needed. Copy '
+        'the "Access Key ID" or the "Secret Access Key" instead. Nothing was saved.',
+        "pt-BR": 'Isto provavelmente é o "Token value" (um token de API da Cloudflare), que não é '
+        'necessário. Copie o "Access Key ID" ou o "Secret Access Key". Nada foi salvo.',
+    },
     "creds.rehearse.ok": {
         "en": "Rehearsal worked: the clipboard held the fake token. Nothing was saved.",
         "pt-BR": "O ensaio funcionou: a área de transferência tinha o token falso. Nada foi salvo.",

@@ -17,6 +17,7 @@ from feedhelm_mcp.cli.clipboard import (
     plausible_secret,
     read_clipboard,
 )
+from feedhelm_mcp.cli.key_shape import EXPECTED_HEX_LENGTH, key_shape_problem
 from feedhelm_mcp.cli.output import emit
 from feedhelm_mcp.cli.prompt import (
     InvalidSecretInput,
@@ -125,6 +126,18 @@ def _acquire_secret(args: argparse.Namespace, name: SecretName, lang: Lang, reda
     return None
 
 
+def _shape_ok(name: SecretName, cleaned: str, lang: Lang, redactor: Redactor) -> bool:
+    """False after a printed refusal when an R2 key has the wrong shape. Never shows the value."""
+    problem = key_shape_problem(name, cleaned)
+    if problem is None:
+        return True
+    if problem == "looks_like_token":
+        emit(t("creds.key.looks_like_token", lang), redactor, err=True)
+    else:
+        emit(t("creds.key.bad_shape", lang, count=EXPECTED_HEX_LENGTH[name]), redactor, err=True)
+    return False
+
+
 def cmd_credentials_set(args: argparse.Namespace, redactor: Redactor) -> int:
     try:
         ctx = runtime.load_cli_context(args, redactor)
@@ -140,6 +153,10 @@ def cmd_credentials_set(args: argparse.Namespace, redactor: Redactor) -> int:
     if cleaned is None:
         return EXIT_ERROR
     redactor.register(cleaned)
+    if not bool(getattr(args, "any_provider", False)) and not _shape_ok(name, cleaned, lang, redactor):
+        if from_clipboard:
+            emit(t("creds.clipboard.untouched", lang), redactor, err=True)
+        return EXIT_ERROR
 
     env_file = args.env_file if args.env_file is not None else default_env_file(ctx.loaded)
     target: StoreTarget | None = args.store

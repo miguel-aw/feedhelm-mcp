@@ -236,11 +236,11 @@ def test_bucket_secret_hidden_prompt_keychain_and_file(
 ):
     name, var = BUCKET_WHICH[which]
     asked = _answer(monkeypatch, canary)
-    assert _set(which=which, env_file=tmp_path / ".env", lang=lang) == 0
+    assert _set("--any-provider", which=which, env_file=tmp_path / ".env", lang=lang) == 0
     assert keyring.get_password("feedhelm", name) == canary
     assert asked and canary not in asked[0]
     _no_leaks(capsys, caplog, canary)
-    assert _set("--store", "file", which=which, env_file=tmp_path / ".env", lang=lang) == 0
+    assert _set("--store", "file", "--any-provider", which=which, env_file=tmp_path / ".env", lang=lang) == 0
     assert dotenv_values(tmp_path / ".env")[var] == canary
     _no_leaks(capsys, caplog, canary)
 
@@ -269,3 +269,63 @@ def test_token_and_app_secret_regression_choices():
     parser = cli_main.build_parser()
     assert parser.parse_args(["credentials", "set", "token"]).which == "token"
     assert parser.parse_args(["credentials", "set", "app-secret"]).which == "app-secret"
+
+
+HEX32 = "0123456789abcdef" * 2
+HEX64 = "fedcba9876543210" * 4
+
+
+@pytest.mark.parametrize(
+    ("which", "name", "value"),
+    [
+        ("s3-access-key-id", "s3_access_key_id", HEX32),
+        ("s3-secret-access-key", "s3_secret_access_key", HEX64),
+    ],
+)
+def test_r2_key_with_right_shape_is_saved(
+    terminal, monkeypatch, tmp_path, capsys, caplog, which, name, value
+):
+    _answer(monkeypatch, value)
+    assert _set(which=which, env_file=tmp_path / ".env") == 0
+    assert keyring.get_password("feedhelm", name) == value
+    _no_leaks(capsys, caplog, value)
+
+
+@pytest.mark.parametrize(
+    ("which", "name", "value", "count"),
+    [
+        ("s3-access-key-id", "s3_access_key_id", HEX64, "32"),
+        ("s3-secret-access-key", "s3_secret_access_key", HEX32, "64"),
+        ("s3-access-key-id", "s3_access_key_id", "z" * 32, "32"),
+    ],
+)
+def test_r2_key_with_wrong_shape_saves_nothing(
+    terminal, monkeypatch, tmp_path, capsys, caplog, which, name, value, count
+):
+    _answer(monkeypatch, value)
+    assert _set(which=which, env_file=tmp_path / ".env") == 1
+    assert keyring.get_password("feedhelm", name) is None
+    text = _no_leaks(capsys, caplog, value)
+    assert f"expected {count} hexadecimal characters" in text and "--any-provider" in text
+
+
+@pytest.mark.parametrize("value", ["cfat_" + "A1b2" * 10, "A1b2C3d4-" * 4 + "Zz9y"])
+def test_token_value_is_named_as_such(terminal, monkeypatch, tmp_path, capsys, caplog, value):
+    _answer(monkeypatch, value)
+    assert _set(which="s3-secret-access-key", env_file=tmp_path / ".env") == 1
+    assert keyring.get_password("feedhelm", "s3_secret_access_key") is None
+    assert "Token value" in _no_leaks(capsys, caplog, value)
+
+
+def test_any_provider_flag_lets_other_shapes_through(terminal, monkeypatch, tmp_path, capsys, caplog):
+    other = "AKIA" + "Q7" * 8
+    _answer(monkeypatch, other)
+    assert _set("--any-provider", which="s3-access-key-id", env_file=tmp_path / ".env") == 0
+    assert keyring.get_password("feedhelm", "s3_access_key_id") == other
+    _no_leaks(capsys, caplog, other)
+
+
+def test_shape_refusal_in_portuguese(terminal, monkeypatch, tmp_path, capsys, caplog):
+    _answer(monkeypatch, HEX32)
+    assert _set(which="s3-secret-access-key", env_file=tmp_path / ".env", lang="pt-BR") == 1
+    assert "64 caracteres hexadecimais" in _no_leaks(capsys, caplog, HEX32)

@@ -9,7 +9,7 @@ Servidor MCP não oficial para contas profissionais do Instagram, usando a Insta
 
 ## Situação
 
-Em desenvolvimento, versão 0.1.3, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, publicar imagem, Reel e carrossel a partir de arquivos locais pelo seu próprio bucket, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
+Em desenvolvimento, versão 0.1.4, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, publicar imagem, Reel e carrossel a partir de arquivos locais pelo seu próprio bucket, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
 
 ## O que ele faz
 

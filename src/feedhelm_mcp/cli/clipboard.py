@@ -4,6 +4,7 @@ The value goes from the clipboard straight into the credential store. It is neve
 logged or put in an error. Every call uses the setup command-runner port (no new dependency, no shell).
 """
 
+import re
 from collections.abc import Sequence
 from typing import Final
 
@@ -47,6 +48,10 @@ MAX_LENGTH: Final[dict[SecretName, int]] = {
 }
 MIN_LENGTH: Final[dict[SecretName, int]] = {"app_secret": 16, "access_token": 20, "s3_bucket": 3}
 URL_OK: Final = frozenset({"s3_endpoint", "media_public_base_url"})
+# A valid bucket name or a plain https address is accepted even when it contains the product name;
+# anything with spaces or shell characters never matches these and goes through the checks below.
+BUCKET_NAME: Final = re.compile(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]")
+PLAIN_HTTPS_URL: Final = re.compile(r"https://[A-Za-z0-9.-]+(:[0-9]+)?(/[A-Za-z0-9._~/-]*)?")
 
 
 class ClipboardUnavailable(Exception):
@@ -84,11 +89,21 @@ def clear_clipboard(runner: CommandRunner, platform: str) -> bool:
     return _first_working(runner, CLEARERS.get(platform, CLEARERS["linux"])) is not None
 
 
+def _is_plain_value(name: SecretName, cleaned: str) -> bool:
+    if name == "s3_bucket":
+        return BUCKET_NAME.fullmatch(cleaned) is not None
+    if name in URL_OK:
+        return PLAIN_HTTPS_URL.fullmatch(cleaned) is not None
+    return False
+
+
 def plausible_secret(name: SecretName, raw: str) -> str:
     """Return the cleaned value or raise InvalidSecretInput / ImplausibleSecret. Never echoes input."""
     cleaned = clean_secret_input(raw, min_length=MIN_LENGTH.get(name))
     if len(cleaned) > MAX_LENGTH.get(name, DEFAULT_MAX_LENGTH):
         raise ImplausibleSecret("too_long")
+    if _is_plain_value(name, cleaned):
+        return cleaned
     lowered = cleaned.lower()
     if any(lowered.startswith(prefix) for prefix in SHELL_PREFIXES) and name not in URL_OK:
         raise ImplausibleSecret("looks_like_command")

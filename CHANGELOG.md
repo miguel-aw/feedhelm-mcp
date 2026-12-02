@@ -4,6 +4,21 @@ All notable changes to this project are written here. The format follows [Keep a
 
 Unofficial project. Not affiliated with, endorsed by or sponsored by Meta Platforms, Inc.
 
+## [0.1.4] - 2026-12-02
+
+### Changed
+
+- **Media storage stage verified live (2026-12-02).** The owner ran the guided Cloudflare R2 stage in the English dashboard on an account that already had R2 active (so no card was asked): bucket, public development address, API token, blind key hand-off, and a real upload, public read and delete (HTTP 200); a token limited to one bucket was refused on another bucket. Not verified: the Portuguese menu names, whether a brand new account is asked for a card, a custom domain, the lifecycle rule, and a run by a non-technical person. See the [verified matrix](docs/VERIFIED.md).
+- **The R2 keys screen is described correctly.** It shows three values: "Token value" (a Cloudflare API token, not needed, never copied or saved), "Access Key ID" (32 hexadecimal characters) and "Secret Access Key" (64). The skill reference, the setup guide pages and the media storage page (EN + pt-BR) now say so. They also warn that the token form defaults are unsafe ("Object Read only" and "Apply to all buckets" are preselected) and tell the assistant to set Object Read & Write on one bucket only and to ask for an explicit yes before the final click.
+
+### Added
+
+- **Shape check for the R2 keys.** `credentials set s3-access-key-id` and `s3-secret-access-key` (prompt and clipboard) refuse a value that is not 32 / 64 hexadecimal characters, say so plainly and save nothing; a value that looks like a Cloudflare token is named as probably the "Token value". The value is never printed. Another S3 provider can use `--any-provider` to skip the check.
+
+### Fixed
+
+- **A bucket name that starts with `feedhelm` is no longer refused from the clipboard** ("looks like a command or a link"), although the guide suggests `feedhelm-media-<random>`. A valid bucket name (3 to 63 lower-case letters, digits and hyphens) and a plain https address for `s3-endpoint` / `media-base-url` are accepted; real commands (spaces, shell characters, a leading `$` or `!`) are still refused.
+
 ## [0.1.3] - 2026-11-30
 
 ### Added

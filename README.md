@@ -9,7 +9,7 @@ Unofficial MCP server for Instagram professional accounts, using the Instagram G
 
 ## Status
 
-Early development, version 0.1.3, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
+Early development, version 0.1.4, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
 
 ## What it does
 

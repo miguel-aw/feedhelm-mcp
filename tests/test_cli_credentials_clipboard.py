@@ -231,3 +231,82 @@ def test_skill_teaches_the_blind_handoff():
         'cannot "forget"',
     ):
         assert phrase in secrets, phrase
+
+
+@pytest.mark.parametrize(
+    "bucket",
+    ["feedhelm-media-a1b2c3", "feedhelm-media-7x9k", "my-bucket", "abc", "echo-media-1", "curl-assets"],
+)
+def test_valid_bucket_names_are_accepted_from_clipboard(board, tmp_path, bucket):
+    board(bucket + "\n")
+    assert _run(tmp_path, "s3-bucket") == 0
+    assert keyring.get_password("feedhelm", "s3_bucket") == bucket
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "feedhelm doctor",
+        "feedhelm-media; rm -rf x",
+        "feedhelm-media && ls",
+        "$HOME/feedhelm-media",
+        "!feedhelm-media",
+        "Feedhelm-Media-Upper",
+        "feedhelm_media",
+        "-feedhelm-media",
+        "export FOO=bar",
+    ],
+)
+def test_commands_and_invalid_bucket_names_are_refused(board, tmp_path, bad):
+    fake = board(bad + "\n")
+    assert _run(tmp_path, "s3-bucket") == 1
+    assert keyring.get_password("feedhelm", "s3_bucket") is None
+    assert fake.content == bad + "\n"
+
+
+@pytest.mark.parametrize(
+    ("which", "name", "url"),
+    [
+        ("s3-endpoint", "s3_endpoint", "https://0123abcd.r2.cloudflarestorage.com"),
+        ("s3-endpoint", "s3_endpoint", "https://feedhelm-media-x1.0123abcd.r2.cloudflarestorage.com"),
+        ("media-base-url", "media_public_base_url", "https://pub-0123abcd.r2.dev"),
+        ("media-base-url", "media_public_base_url", "https://media.feedhelm-example.com/base"),
+    ],
+)
+def test_plain_https_addresses_are_accepted(board, tmp_path, which, name, url):
+    board(url + "\n")
+    assert _run(tmp_path, which) == 0
+    assert keyring.get_password("feedhelm", name) == url
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "feedhelm credentials set token",
+        "https://x.dev; feedhelm doctor",
+        "https://a b.dev",
+        "curl https://x.dev",
+    ],
+)
+def test_commands_are_refused_for_url_names(board, tmp_path, bad):
+    board(bad + "\n")
+    assert _run(tmp_path, "media-base-url") == 1
+    assert keyring.get_password("feedhelm", "media_public_base_url") is None
+
+
+def test_token_value_pasted_as_key_is_refused_from_clipboard(board, tmp_path, capsys, caplog):
+    value = "cfat_" + "Qw3r" * 10
+    fake = board(value + "\n")
+    assert _run(tmp_path, "s3-secret-access-key") == 1
+    assert keyring.get_password("feedhelm", "s3_secret_access_key") is None
+    assert fake.content == value + "\n"
+    text = _all_text(capsys, caplog)
+    assert "Token value" in text and value not in text
+
+
+def test_right_shaped_key_from_clipboard_is_saved_and_clipboard_cleared(board, tmp_path):
+    value = "0123456789abcdef" * 4
+    fake = board(value + "\n")
+    assert _run(tmp_path, "s3-secret-access-key") == 0
+    assert keyring.get_password("feedhelm", "s3_secret_access_key") == value
+    assert fake.content == ""

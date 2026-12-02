@@ -307,3 +307,21 @@ def test_media_storage_uses_placeholders_and_is_not_claimed_verified() -> None:
         assert placeholder in text
     assert "was NOT tried end to end" in text
     assert "does NOT include this stage" in text
+
+
+def test_media_storage_names_the_three_values_and_the_safe_token_form() -> None:
+    text = media_storage()
+    for phrase in (
+        "Token value",
+        "Access Key ID",
+        "Secret Access Key",
+        "32 hexadecimal characters",
+        "64 hexadecimal characters",
+        "Object Read & Write",
+        "Apply to specific buckets only",
+        "Object Read only",
+        "Apply to all buckets",
+        "--any-provider",
+        "2026-12-02",
+    ):
+        assert phrase in text, phrase

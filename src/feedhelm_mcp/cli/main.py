@@ -90,6 +90,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="read the value from the clipboard (never shown), save it, then clear the clipboard",
     )
+    set_cmd.add_argument(
+        "--any-provider",
+        action="store_true",
+        help="skip the Cloudflare R2 key shape check (32 / 64 hex characters), for other S3 providers",
+    )
     set_cmd.add_argument("--config", type=Path, default=None, help="path to config.toml")
     set_cmd.add_argument("--env-file", type=Path, default=None, help="path to the .env file to use")
     set_cmd.add_argument("--lang", choices=["en", "pt-BR"], default=None, help="output language")
