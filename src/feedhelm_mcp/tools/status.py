@@ -16,8 +16,10 @@ STATUS_DESCRIPTION = describe(
     "Reports the server version, Graph API version, approval mode, whether write tools "
     "are enabled and which, whether an access token is configured and which source it comes from "
     "(env, keychain or dotenv). The token itself is never shown. When publishing is enabled it also "
-    "gives one line on the scheduled-post helper. Changing which write tools are "
-    "enabled needs a restart of the AI app. Set verbose to also list which source supplied each setting."
+    "gives one line on the scheduled-post helper. When Meta signalled a possible restriction and every "
+    "change is paused on purpose, changes_paused says so (reading still works). Changing which write "
+    "tools are enabled needs a restart of the AI app. Set verbose to also list which source supplied "
+    "each setting."
 )
 
 
@@ -36,6 +38,7 @@ class ServerStatus(BaseModel):
     settings_sources: dict[str, str | bool] | None = None
     scheduler: str | None = None
     autoreply: str | None = None
+    changes_paused: str | None = None
     hint: str | None = None
 
 
@@ -46,6 +49,7 @@ def status_specs(
     *,
     scheduler_line: Callable[[], Awaitable[str]] | None = None,
     autoreply_line: Callable[[], Awaitable[str | None]] | None = None,
+    halt_notice: Callable[[], str | None] | None = None,
     lang: Lang = "en",
     keyring_ok: Callable[[], bool] = keyring_importable,
 ) -> list[ToolSpec]:
@@ -74,6 +78,7 @@ def status_specs(
             settings_sources=sources,
             scheduler=scheduler,
             autoreply=autoreply,
+            changes_paused=halt_notice() if halt_notice is not None else None,
             hint=t(TOKEN_MISSING_NO_KEYRING, lang) if token_source is None and not keyring_ok() else None,
         )
 

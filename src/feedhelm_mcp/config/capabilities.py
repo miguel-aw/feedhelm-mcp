@@ -6,6 +6,10 @@ write tools are listed and allowed: a tool whose capability is not chosen never 
 
 from typing import Final, Literal
 
-WRITE_CAPABILITIES: Final = ("publish", "comments", "messages", "delete")
+type WriteCapability = Literal["publish", "comments", "messages", "delete", "collaboration"]
 
-type WriteCapability = Literal["publish", "comments", "messages", "delete"]
+# Asked about in guided setup.
+SETUP_CAPABILITIES: Final[tuple[WriteCapability, ...]] = ("publish", "comments", "messages", "delete")
+# Never asked in guided setup: the person turns these on by hand (setup keeps them if already on).
+ADVANCED_CAPABILITIES: Final[tuple[WriteCapability, ...]] = ("collaboration",)
+WRITE_CAPABILITIES: Final[tuple[WriteCapability, ...]] = (*SETUP_CAPABILITIES, *ADVANCED_CAPABILITIES)

@@ -57,6 +57,8 @@ class RunnerKey(StrEnum):
     LAST_TICK_AT = "last_tick_at"
     PREV_TICK_AT = "prev_tick_at"
     HALTED_REASON = "halted_reason"
+    HALT_UNTIL = "halt_until"
+    AUTH_FAILURES = "auth_failures"
     BLOCKED_UNTIL = "blocked_until"
     BLOCKED_REASON = "blocked_reason"
     OFFLINE_GAP_FROM = "offline_gap_from"

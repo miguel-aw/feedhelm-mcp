@@ -22,7 +22,9 @@ from feedhelm_mcp.mcp_server import build_server, run_stdio
 from feedhelm_mcp.redact.errors import safe_message
 from feedhelm_mcp.redact.logging import setup_logging
 from feedhelm_mcp.redact.redactor import Redactor
+from feedhelm_mcp.services.halt_report import read_halt
 from feedhelm_mcp.tools.errors import make_error_text
+from feedhelm_mcp.tools.halt_notice import halt_line
 from feedhelm_mcp.tools.registry import build_read_specs
 from feedhelm_mcp.tools.schedule_list import runner_line
 from feedhelm_mcp.tools.spec import ToolSpec
@@ -70,6 +72,11 @@ def run_serve(
         extra=[*write_specs, *extra_specs],
         safety=stack.safety,
         scheduler_line=lambda: runner_line(schedule_deps, loaded.settings, runtime.lang),
+        halt_notice=lambda: halt_line(
+            read_halt(stack.safety.state_dir, stack.safety.clock),
+            stack.safety.clock.now().timestamp(),
+            runtime.lang,
+        ),
         autoreply_line=build_autoreply_line(
             state_dir=stack.safety.state_dir,
             config_dir=loaded.config_file.parent,

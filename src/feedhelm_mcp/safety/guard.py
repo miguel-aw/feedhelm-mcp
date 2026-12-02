@@ -12,6 +12,7 @@ from collections.abc import Awaitable, Callable
 from typing import Final
 
 from feedhelm_mcp.config.settings import Settings
+from feedhelm_mcp.graph.block_signal import block_reason, is_token_rejection
 from feedhelm_mcp.safety.audit import AuditEntry, AuditEvent, AuditLog, AuditWriteError
 from feedhelm_mcp.safety.caps import CapPolicy, check_caps
 from feedhelm_mcp.safety.clock import WallClock
@@ -25,6 +26,8 @@ from feedhelm_mcp.safety.problems import SafetyProblem
 from feedhelm_mcp.safety.taint import TaintClock
 from feedhelm_mcp.safety.tokens_verify import consume
 from feedhelm_mcp.safety.write_pacer import WriteBlocked, WritePacer, classify_outcome
+from feedhelm_mcp.scheduling import meta_halt
+from feedhelm_mcp.scheduling.store import ScheduleStore
 
 type PreviewFn = Callable[[ReadOnlyGraph], Awaitable[Preview]]
 type PermissionWarningFn = Callable[[str], tuple[str, dict[str, str]] | None]
@@ -39,6 +42,8 @@ OUTCOME_UNKNOWN: Final = "write.outcome_unknown"
 AUDIT_UNAVAILABLE: Final = "write.audit_unavailable"
 APPROVAL_EXEMPT_NOT_LOCAL: Final = "write.approval_exempt_not_local"
 CAP_REACHED: Final = "write.cap_reached"
+META_HALT_COOLING: Final = "write.blocked_meta_halt"
+META_HALT_OVER: Final = "write.blocked_meta_halt_over"
 TOKEN_REJECTION_KEYS: Final[dict[str, str]] = {
     "expired": "write.token_expired",
     "used": "write.token_used",
@@ -79,6 +84,7 @@ class WriteGuard:
         pacer: WritePacer | None = None,
         taint: TaintClock | None = None,
         permission_warning: PermissionWarningFn | None = None,
+        halt_store: ScheduleStore | None = None,
     ) -> None:
         self._settings = settings
         self._audit = audit
@@ -91,6 +97,7 @@ class WriteGuard:
         self._pacer = pacer
         self._taint = taint
         self._permission_warning = permission_warning
+        self._halt_store = halt_store
         self._caps = CapPolicy.from_settings(settings)
 
     def _after_untrusted_read(self) -> bool:
@@ -232,6 +239,35 @@ class WriteGuard:
             except WriteBlocked as blocked:
                 self._reject(req, payload_hash, key, blocked.key.removeprefix("write."))
                 raise
+        self._refuse_if_halted(req, payload_hash, key)
+
+    def _refuse_if_halted(self, req: WriteRequest, payload_hash: str, key: str | None) -> None:
+        """Circuit breaker: after a block-style answer from Meta nothing is sent until the person resumes."""
+        if self._halt_store is None:
+            return
+        info = meta_halt.active(self._halt_store)
+        if info is None:
+            return
+        hours = info.hours_left(self._halt_store.now())
+        self._reject(req, payload_hash, key, "meta_halt")
+        if hours > 0:
+            raise SafetyProblem(META_HALT_COOLING, hours=hours)
+        raise SafetyProblem(META_HALT_OVER)
+
+    def _trip_if_blocked(self, exc: BaseException) -> None:
+        """Remember a block-style answer from Meta so every writer stops (the write's own result is kept)."""
+        store = self._halt_store
+        if store is None:
+            return
+        hours = self._settings.meta_block_cooldown_hours
+        try:
+            reason = block_reason(exc)
+            if reason is not None:
+                meta_halt.trip(store, reason, store.now(), hours)
+            elif is_token_rejection(exc):
+                meta_halt.note_token_rejection(store, store.now(), hours)
+        except sqlite3.Error:
+            pass  # the failure itself is reported; an unsaved halt is saved on the next block
 
     def _consume(self, req: WriteRequest, payload_hash: str, token: str, idempotency_key: str | None) -> None:
         verdict = consume(self._db, self._clock, token, req.tool, payload_hash)
@@ -258,6 +294,7 @@ class WriteGuard:
         except Exception as exc:
             if self._pacer is not None:
                 self._pacer.record_failure(exc)
+            self._trip_if_blocked(exc)
             outcome = classify_outcome(exc)
             self._finish_key(idempotency_key, outcome.status, None)
             self._terminal(req, outcome.status, payload_hash, idempotency_key, None, outcome.error_kind)

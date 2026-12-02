@@ -20,6 +20,7 @@ from pydantic import BaseModel
 
 from feedhelm_mcp.redact.errors import safe_message
 from feedhelm_mcp.redact.redactor import Redactor
+from feedhelm_mcp.tools.shapes import check_shapes
 from feedhelm_mcp.tools.spec import ToolSpec
 
 SERVER_NAME = "feedhelm"
@@ -54,6 +55,7 @@ def _wrap(
     @functools.wraps(spec.fn)
     async def wrapper(*args: Any, **kwargs: Any) -> Any:
         try:
+            check_shapes(spec.fn, kwargs)  # strict, plain-language input check before the tool body
             result = await spec.fn(*args, **kwargs)
             scrubbed = redactor.scrub_obj(result.model_dump(mode="json"))
             return type(result).model_validate(scrubbed)

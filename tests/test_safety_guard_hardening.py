@@ -26,6 +26,7 @@ from feedhelm_mcp.safety.store import open_db
 from feedhelm_mcp.safety.tokens_issue import issue
 from feedhelm_mcp.safety.write_pacer import WriteBlocked, WritePacer
 from tests.fakes.clock import FakeClock, FakeWallClock
+from tests.fakes.relaxed import RELAXED
 
 ARGS: dict[str, Any] = {"media_id": "17900000001", "text": "hello there"}
 
@@ -49,7 +50,7 @@ class Rig:
         self.settings = Settings(
             approval_mode=mode,  # type: ignore[arg-type]
             write_capabilities=["comments"],  # type: ignore[list-item]
-            **limits,
+            **{**RELAXED, **limits},
         )
         self.tmp_path = tmp_path
         self.rd = Redactor()

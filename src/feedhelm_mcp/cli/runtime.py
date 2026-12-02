@@ -35,8 +35,10 @@ from feedhelm_mcp.scheduling.status import RunnerStatus
 from feedhelm_mcp.scheduling.timeparse import zone_from_localtime_target
 from feedhelm_mcp.services.account import VerifyReport, run_verify
 from feedhelm_mcp.services.doctor import DoctorInputs, DoctorReport, run_doctor
+from feedhelm_mcp.services.halt_report import read_halt
 from feedhelm_mcp.setup.adapters.environment import RealEnvironment
 from feedhelm_mcp.setup.adapters.runner_probe import probe_runner_status
+from feedhelm_mcp.tools.halt_notice import halt_line
 
 CLOCK = time.monotonic
 SLEEP = asyncio.sleep
@@ -91,6 +93,12 @@ async def verify_with(ctx: CliContext, redactor: Redactor) -> VerifyReport:
     if report.scopes:  # permission NAMES only; the tool path reads this, it never calls debug_token
         write_scope_cache(state_dir(), report.scopes, NOW().timestamp())
     return report
+
+
+def halt_notice(lang: Lang) -> str | None:
+    """The plain line about a paused account, or None while nothing is paused (local read only)."""
+    clock = SystemWallClock()
+    return halt_line(read_halt(state_dir(), clock), clock.now().timestamp(), lang)
 
 
 def autoreply_status_for(loaded: LoadedSettings, runner: RunnerStatus) -> AutoreplyStatus | None:
@@ -152,6 +160,7 @@ async def doctor_with(ctx: CliContext, redactor: Redactor) -> DoctorReport:
         base_is_r2_dev=base_is_r2_dev,
         runner_status=runner_status,
         autoreply_status=autoreply_status,
+        meta_halt=read_halt(state_dir(), SystemWallClock()),
         local_zone=_local_zone(),
     )
     async with open_graph(ctx, redactor, token.value if token else None) as client:

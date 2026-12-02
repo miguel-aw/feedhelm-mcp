@@ -155,6 +155,12 @@ async def test_harness_lists_registered_tools(read_runtime: ReadRuntime) -> None
         "get_account_insights",
         "list_comments",
         "list_comment_replies",
+        "list_tagged_media",
+        "get_mention",
+        "get_public_business_profile",
+        "list_collaboration_invites",
+        "list_collaborative_media",
+        "list_stories",
         "list_audit_log",
         "get_write_limits",
     ]

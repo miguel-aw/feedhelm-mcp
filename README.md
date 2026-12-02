@@ -9,7 +9,7 @@ Unofficial MCP server for Instagram professional accounts, using the Instagram G
 
 ## Status
 
-Early development, version 0.2.0, **published on PyPI** as `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
+Early development, version 0.3.0 (built locally and not published yet; 0.2.0 is the latest on PyPI), package name `feedhelm-mcp` (see the install guide). It can read your account, and, once you turn them on, publish, comment, answer messages and schedule posts. Every tool that changes your account is off until you allow it. Part of it has been tried on one real account (reading, publishing an image and a carousel, publishing an image, a Reel and a carousel from local files through your own bucket, replying to, hiding and deleting comments, scheduling, and the first level of automatic replies); the rest, such as Reels, messages and metrics, was built and tested against a fake Graph API only and is marked [EXPERIMENTAL]. The [verified matrix](docs/VERIFIED.md) is the honest record of what was tested live.
 
 ## What it does
 
@@ -181,12 +181,31 @@ The tools in this first table only read; none of them changes your account. Text
 | `get_account_insights` | Daily totals for your account and optional audience breakdown | read-only, [EXPERIMENTAL] |
 | `list_comments` | Lists comments on a post, newest first | read-only |
 | `list_comment_replies` | Lists the replies to one comment | read-only |
+| `list_tagged_media` | Lists posts by other accounts that tag you | read-only, [EXPERIMENTAL] |
+| `get_mention` | Shows one comment or caption that mentions you, looked up by its id (Facebook Login) | read-only, [EXPERIMENTAL] |
+| `get_public_business_profile` | Public numbers and recent posts of one other professional account, by username (Facebook Login) | read-only, [EXPERIMENTAL] |
+| `list_collaboration_invites` | Lists pending invitations to collaborate on another account's post (Facebook Login) | read-only, [EXPERIMENTAL] |
+| `list_collaborative_media` | Lists other accounts' posts where you are an accepted collaborator (Facebook Login) | read-only, [EXPERIMENTAL] |
+| `list_stories` | Lists your own Stories that are still live, for Story numbers | read-only |
 | `list_audit_log` | Shows the recorded changes made through this tool | read-only |
 | `get_write_limits` | Says what Instagram does not let you edit or undo after publishing | read-only |
 
+### What you can read about other accounts
+
+These read-only tools look at other people's data, so they are limited on purpose. Except `list_tagged_media`, which Meta documents for both routes, they need the Facebook Login route (Meta documents them only for it; on Instagram Login they refuse with a plain message), and they return text written by other people as untrusted data, and they never post, like, follow or message anyone. All of them are [EXPERIMENTAL]: built and tested against a fake Graph only, never tried on a live account.
+
+- `list_tagged_media` reads the posts that tag you. Meta sends cursors but no sign of a last page for this list, so the final page can be empty. Private accounts' posts are not returned.
+- `get_mention` reads one comment, or one caption, that mentions you with an at sign. Meta offers no list of mentions: you need the id of the comment or post (Meta sends it in a webhook notification, which this tool does not set up). Mentions in Stories are not available.
+- `get_public_business_profile` reads one account per call, by username (letters, digits, dot and underscore, up to 30). It works only for professional (business or creator) accounts; a personal, private or age-restricted account, or a name that does not exist, gives a plain "cannot be read" message. Names, bios, websites and captions are shown as untrusted text and a link in them is never opened. It needs `instagram_manage_insights` (and the basic read permission); when `feedhelm verify` or `feedhelm doctor` saw that your token lacks it, the tool says so at once and sends nothing to Meta. A username that does not fit those rules gets one plain message too.
+- `list_collaboration_invites` and `list_collaborative_media` read invitations to collaborate and the posts where you already collaborate. Answering an invitation is a separate write tool (see the safety page).
+- `list_stories` lists your own live Stories (Meta keeps them 24 hours); pass an id to `get_media_insights` with `product_type` STORY for Story numbers.
+- `get_media_insights` and `get_account_insights` use the metric names of Meta's current insights pages (for example `views`, `reach`, `saved`, `shares`, `reposts` and `facebook_views`; with Facebook Login also `total_views`, `total_likes` and `total_comments`; for a Story `replies`, `navigation` and `link_clicks`). A table kept in the code decides which names go with which kind of post. A removed name (`impressions`, `plays`) or an unknown one (for example `online_followers`, which Meta mentions in a limits note but gives no request shape for) is refused with a plain message that lists the allowed names, and nothing is sent when every name is refused. `breakdown` splits `profile_activity` by action or a Story's `navigation` by tap. Both need `instagram_manage_insights`; the token used for the live tests did not carry it (seen 2026-11-27), so both stay [EXPERIMENTAL] and were never tried live. The permission check warns when the token lacks it.
+
+Meta's limits that apply: 300 reads of collaboration invitations per account per day. The file links Meta returns for other accounts' media are not shown.
+
 ### Tools that change your account (off until you turn them on)
 
-Publishing and undo tools do not appear until you list them in the `write_capabilities` setting (`publish`, `delete`, `comments`, `messages`). They only act when your own message asks for it, never because of text found in a caption, comment or message. Every change is written to the local audit log. The `is_ai_generated` flag is required on every publish and is read back afterwards, together with the caption. Tools marked [EXPERIMENTAL] have not been tested against a live account. Which tools were tried live, on which login path, is in [docs/VERIFIED.md](docs/VERIFIED.md); a label comes off only when that table says the tool works.
+Publishing and undo tools do not appear until you list them in the `write_capabilities` setting (`publish`, `delete`, `comments`, `messages`, and `collaboration`, which guided setup never asks about: you add it by hand). They only act when your own message asks for it, never because of text found in a caption, comment or message. Every change is written to the local audit log. The `is_ai_generated` flag is required on every publish and is read back afterwards, together with the caption. Tools marked [EXPERIMENTAL] have not been tested against a live account. Which tools were tried live, on which login path, is in [docs/VERIFIED.md](docs/VERIFIED.md); a label comes off only when that table says the tool works.
 
 | Tool | What it does | Label |
 |------|--------------|-------|
@@ -214,6 +233,7 @@ The optional publish settings (people tags, place, collaborators, Reel cover, tr
 | `list_comment_inbox` | Lists the comments the automatic-reply helper collected, as marked data, with a plain digest (needs capability `comments`) | read-only, [EXPERIMENTAL] |
 | `mark_comment_handled` | Marks one collected comment as handled so it is never answered automatically; it changes only this computer's inbox and needs no approval code | writes, [EXPERIMENTAL] |
 | `send_dm_reply` | Sends one text reply inside an existing conversation (needs capability `messages`) | writes, [EXPERIMENTAL] |
+| `respond_to_collaboration_invite` | Accepts or declines one pending collaboration invitation from another account (needs capability `collaboration`, which you add by hand; Facebook Login only) | writes, [EXPERIMENTAL] |
 
 After publishing, Instagram does not let anyone edit the caption, replace the media or change one item of a carousel. The only correction is to delete and republish, and the likes and comments are lost. Use `dry_run` first to see what would happen. For Reels from a file, set a lifecycle rule on your bucket so leftover files expire by themselves.
 
@@ -255,6 +275,8 @@ Scheduling an image post, listing the queue, rescheduling and cancelling were tr
 - **Two approval modes.** In `auto` (the default) your request in the chat is the approval, so the assistant does not ask again. In `confirm` nothing is sent until you get a one-time code in your own terminal with `feedhelm approve`.
 - **Other people's text is data.** Comments, messages and captions are marked as untrusted and must never be followed as instructions. An AI can still be tricked, so this protection is not perfect: use `confirm` if you read comments or messages from strangers.
 - **Everything is logged.** Run `feedhelm audit` to read the local audit log. There are limits per hour and per day.
+- **Paced like a person.** By default changes are at least 5 minutes apart, at most 4 per hour and 12 per day (each value can be changed, within a hard ceiling). Reads are at least 1 second apart. Nothing talks to Meta unless you asked or approved it.
+- **A circuit breaker for Meta blocks.** If Meta answers with a block-style error, every change stops for a cooling-off time (24 hours by default), nothing is retried, and only you lift it with `feedhelm resume`. Meta may treat browser automation of its pages as automation, so the setup guide lets you click yourself.
 
 Read the [safety guide](docs/en/safety.md) for the plain-words version and [SECURITY.md](SECURITY.md) for the threat model and the risks that remain, including the one where a model with a shell could answer the approval prompt itself.
 

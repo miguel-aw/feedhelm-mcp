@@ -72,7 +72,7 @@ async def test_both_tools_are_listed_only_with_publish_and_verified_unlabelled(c
         assert EXPERIMENTAL_TITLE not in (tools[name].title or "")
         assert EXPERIMENTAL not in (tools[name].description or "")
         assert WRITE in (tools[name].description or "")
-        assert tools[name].input_schema["properties"]["schedule_id"]["pattern"] == "^[0-9a-f]{32}$"
+        assert "pattern" not in tools[name].input_schema["properties"]["schedule_id"]
 
 
 async def test_cancel_a_queued_item(canary: str) -> None:

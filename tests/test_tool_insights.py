@@ -219,10 +219,10 @@ async def test_labels_and_schema(read_runtime: ReadRuntime, graph_redactor: Reda
     assert tool.annotations is not None
     assert tool.annotations.read_only_hint is True
     props = tool.input_schema["properties"]
-    assert props["media_id"]["pattern"] == r"^\d{1,32}$"
+    assert "pattern" not in props["media_id"] and props["media_id"]["maxLength"] == 256
     assert "FEED" in str(tool.input_schema)
     assert "30" in str(props["metrics"])
-    assert "^[a-z_]{1,64}$" in str(props["metrics"])
+    assert "pattern" not in str(props["metrics"]) and "maxLength" in str(props["metrics"])
 
 
 async def test_bad_metric_name_rejected(

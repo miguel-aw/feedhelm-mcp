@@ -1,8 +1,8 @@
 """Pure per-version allowlist of media insight metrics. No HTTP, no i18n.
 
 Transcribed from Meta's Media Insights reference and the Instagram Platform changelog, checked
-2026-11-20 for v27.0. The table is chosen by (major, minor): a newer Graph version than the
-latest table reuses it and is flagged so the person knows the list may be outdated.
+2026-11-20 and re-read 2026-12-02 for v27.0. The table is chosen by (major, minor): a newer Graph
+version than the latest table reuses it and is flagged so the person knows the list may be outdated.
 """
 
 import re
@@ -17,6 +17,7 @@ type RefusalReason = Literal[
 ]
 type Breakdown = Literal["media_product_type", "follow_type", "follower_type", "contact_button_type"]
 type DemographicBreakdown = Literal["age", "city", "country", "gender"]
+type MediaBreakdown = Literal["action_type", "story_navigation_action_type"]
 type Timeframe = Literal["this_week", "this_month"]
 type Audience = Literal["followers", "engaged_audience"]
 
@@ -84,6 +85,12 @@ MEDIA_RULES: Final[Mapping[str, tuple[MetricRule, ...]]] = {
         MetricRule("total_comments", _FR, False, facebook_login_only=True),
         MetricRule("total_views", _ALL, False, facebook_login_only=True),
     ),
+}
+
+# Meta's media insights reference: each breakdown works with exactly one metric.
+MEDIA_BREAKDOWN_METRICS: Final[Mapping[str, str]] = {
+    "action_type": "profile_activity",
+    "story_navigation_action_type": "navigation",
 }
 
 REMOVED_MEDIA_METRICS: Final[Mapping[str, str | None]] = {
@@ -219,18 +226,47 @@ def prefilter(requested: Sequence[str]) -> tuple[RefusedName, ...]:
     return tuple(refused)
 
 
+def _breakdown_selection(
+    requested: Sequence[str] | None,
+    product_type: ProductType,
+    breakdown: str,
+    by_name: Mapping[str, MetricRule],
+) -> tuple[list[str], list[RefusedName]]:
+    """With a breakdown only its one metric is sent; any other asked-for metric is refused."""
+    metric = MEDIA_BREAKDOWN_METRICS[breakdown]
+    send: list[str] = []
+    refused: list[RefusedName] = []
+    for name in _normalize(requested) if requested else [metric]:
+        rule = by_name.get(name)
+        if name in REMOVED_MEDIA_METRICS:
+            refused.append(_removed(name))
+        elif rule is None:
+            refused.append(RefusedName(name, "unknown"))
+        elif product_type not in rule.product_types:
+            refused.append(RefusedName(name, "not_for_this_post_type"))
+        elif name != metric:
+            refused.append(RefusedName(name, "breakdown_not_supported"))
+        else:
+            send.append(name)
+    return send, refused
+
+
 def select_media_metrics(
     requested: Sequence[str] | None,
     product_type: ProductType,
     version: str,
     *,
     facebook_login: bool = True,
+    breakdown: MediaBreakdown | None = None,
 ) -> MetricSelection:
     """Pick the metrics to send. Metrics marked facebook_login_only are refused as "unknown"
     when the person uses Instagram Login (facebook_login False), since Meta serves them there."""
     table_version, rules = allowlist_for(version)
     newer = _parse(version) > _parse(table_version)
     by_name = {rule.name: rule for rule in rules if not rule.facebook_login_only or facebook_login}
+    if breakdown is not None:
+        send_b, refused_b = _breakdown_selection(requested, product_type, breakdown, by_name)
+        return MetricSelection(tuple(send_b), tuple(refused_b), table_version, newer)
     if not requested:
         send = tuple(
             rule.name
@@ -251,6 +287,24 @@ def select_media_metrics(
         else:
             send_list.append(name)
     return MetricSelection(tuple(send_list), tuple(refused), table_version, newer)
+
+
+def allowed_media_metrics(
+    product_type: ProductType, version: str, *, facebook_login: bool = True
+) -> tuple[str, ...]:
+    """Every metric name this server asks Meta for on this kind of post, for the refusal message."""
+    _, rules = allowlist_for(version)
+    return tuple(
+        rule.name
+        for rule in rules
+        if product_type in rule.product_types and (facebook_login or not rule.facebook_login_only)
+    )
+
+
+def allowed_account_metrics(version: str) -> tuple[str, ...]:
+    """Account metric names for the daily totals request (the demographics have their own parameter)."""
+    _, rules = _account_table(version)
+    return tuple(rule.name for rule in rules if not rule.demographics)
 
 
 def select_account_metrics(

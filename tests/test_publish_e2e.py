@@ -43,7 +43,7 @@ async def _names(rig: PublishToolRig) -> set[str]:
 
 async def test_capabilities_list_exactly_the_expected_write_tools(canary: str) -> None:
     base = await _names(_rig(canary, []))
-    assert len(base) == 12
+    assert len(base) == 18
     assert await _names(_rig(canary, ["publish"])) - base == PUBLISH_TOOLS
     assert await _names(_rig(canary, ["delete"])) - base == {"delete_media"}
     assert await _names(_rig(canary, ["comments"])) - base == {"set_comments_enabled"}
@@ -106,7 +106,7 @@ async def test_messages_capability_lists_exactly_the_three_dm_tools(canary: str)
     from tests.fakes.engage_tool_rig import EngageToolRig
 
     base = {t.name for t in await EngageToolRig(canary, write_capabilities=[]).tools()}
-    assert len(base) == 12
+    assert len(base) == 18
     on = {t.name for t in await EngageToolRig(canary, write_capabilities=["messages"]).tools()}
     assert on - base == {"list_conversations", "read_conversation", "send_dm_reply"}
     assert base - on == set()

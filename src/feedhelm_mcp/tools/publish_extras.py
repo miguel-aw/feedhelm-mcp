@@ -18,7 +18,6 @@ from feedhelm_mcp.publish.extras import (
     MAX_SPONSORS,
     MAX_USER_TAGS,
     SPONSOR_PATTERN,
-    USERNAME_PATTERN,
     PublishExtras,
     Surface,
     TagSpec,
@@ -28,9 +27,14 @@ from feedhelm_mcp.publish.urls import MAX_URL_CHARS
 from feedhelm_mcp.services.media import FACEBOOK_LOGIN_HOST
 from feedhelm_mcp.tools.problems import ToolProblem
 from feedhelm_mcp.tools.publish_run import PublishRequest
+from feedhelm_mcp.tools.shapes import SHORT_SCHEMA_MAX, USERNAME, Shape
 
 X = "[EXPERIMENTAL] "
-Username = Annotated[str, Field(pattern=USERNAME_PATTERN, description="Instagram username, no @")]
+Username = Annotated[
+    str, Field(max_length=SHORT_SCHEMA_MAX, description="Instagram username, no @"), USERNAME
+]
+_LOCATION_SHAPE = Shape("tool.shape.id", LOCATION_PATTERN)
+_SPONSOR_SHAPE = Shape("tool.shape.id", SPONSOR_PATTERN)
 
 
 class UserTag(BaseModel):
@@ -58,9 +62,10 @@ UserTags = Annotated[
 LocationId = Annotated[
     str | None,
     Field(
-        pattern=LOCATION_PATTERN,
+        max_length=SHORT_SCHEMA_MAX,
         description=X + "Id of a Facebook Page that has a location, numbers only. Not for Stories.",
     ),
+    _LOCATION_SHAPE,
 ]
 Collaborators = Annotated[
     list[Username] | None,
@@ -94,7 +99,7 @@ PaidPartnership = Annotated[
     ),
 ]
 SponsorIds = Annotated[
-    list[Annotated[str, Field(pattern=SPONSOR_PATTERN)]] | None,
+    list[Annotated[str, Field(max_length=SHORT_SCHEMA_MAX), _SPONSOR_SHAPE]] | None,
     Field(
         max_length=MAX_SPONSORS,
         description=X + "Numeric Instagram ids of up to 2 brand accounts to name as partners (they must "

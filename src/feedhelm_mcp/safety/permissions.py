@@ -12,6 +12,7 @@ from typing import Final
 FACEBOOK_HOST: Final = "graph.facebook.com"
 INSTAGRAM_HOST: Final = "graph.instagram.com"
 
+_BASIC: Final = "basic"
 _PUBLISH: Final = "content_publish"
 _COMMENTS: Final = "manage_comments"
 _MESSAGES: Final = "manage_messages"
@@ -23,6 +24,7 @@ _CONTENTS: Final = "manage_contents"
 class Requirement:
     stem: str  # permission without its login prefix
     verified: bool  # True only when observed live
+    also: tuple[str, ...] = ()  # further stems the same call needs (Meta's page lists several)
 
 
 # tool -> requirement. Local-only tools (cancel/reschedule/mark handled) never call Meta: not listed.
@@ -43,6 +45,24 @@ TOOL_REQUIREMENTS: Final[dict[str, Requirement]] = {
     "delete_comment": Requirement(_COMMENTS, False),
     "set_comments_enabled": Requirement(_COMMENTS, False),
     "send_dm_reply": Requirement(_MESSAGES, False),
+    "respond_to_collaboration_invite": Requirement(_BASIC, False),
+    "list_tagged_media": Requirement(_COMMENTS, False, (_BASIC,)),
+    "get_mention": Requirement(_COMMENTS, False),
+    # Business discovery: Meta's page lists instagram_basic and instagram_manage_insights. On 2026-12-02
+    # Meta refused it (code 10) for a token without instagram_manage_insights (see docs/VERIFIED.md);
+    # the flag below stays False because only the delete mapping is kept as "observed" here.
+    "get_public_business_profile": Requirement(_INSIGHTS, False, (_BASIC,)),
+    "list_stories": Requirement(_BASIC, False),
+    "list_collaboration_invites": Requirement(_BASIC, False),
+    "list_collaborative_media": Requirement(_BASIC, False),
+    "list_media": Requirement(_BASIC, False),
+    "get_media": Requirement(_BASIC, False),
+    "get_container_status": Requirement(_PUBLISH, False),
+    "get_publishing_quota": Requirement(_PUBLISH, False),
+    "list_comments": Requirement(_COMMENTS, False),
+    "list_comment_replies": Requirement(_COMMENTS, False),
+    "list_conversations": Requirement(_MESSAGES, False),
+    "read_conversation": Requirement(_MESSAGES, False),
     "get_media_insights": Requirement(_INSIGHTS, False),
     "get_account_insights": Requirement(_INSIGHTS, False),
     "delete_media": Requirement(_CONTENTS, True),
@@ -53,6 +73,7 @@ CAPABILITY_STEMS: Final[dict[str, str]] = {
     "comments": _COMMENTS,
     "delete": _CONTENTS,
     "messages": _MESSAGES,
+    "collaboration": _BASIC,
 }
 
 
@@ -62,16 +83,34 @@ def permission_name(stem: str, host: str) -> str:
 
 
 def required_permission(tool: str, host: str) -> str | None:
+    """The main permission of the tool (the first one it needs)."""
     req = TOOL_REQUIREMENTS.get(tool)
     return None if req is None else permission_name(req.stem, host)
 
 
+def required_permissions(tool: str, host: str) -> list[str]:
+    req = TOOL_REQUIREMENTS.get(tool)
+    return [] if req is None else [permission_name(stem, host) for stem in (req.stem, *req.also)]
+
+
+def _held(stem: str, host: str, granted: frozenset[str]) -> bool:
+    """Either login's name counts, so a token from the other login style is never wrongly refused."""
+    return (
+        permission_name(stem, host) in granted
+        or permission_name(stem, FACEBOOK_HOST) in granted
+        or permission_name(stem, INSTAGRAM_HOST) in granted
+    )
+
+
 def missing_for_tool(tool: str, host: str, granted: frozenset[str] | None) -> str | None:
-    """The permission name a KNOWN scope set lacks for this tool; None when ok, unmapped or unknown."""
-    needed = required_permission(tool, host)
-    if needed is None or granted is None:
+    """The first permission name a KNOWN scope set lacks for this tool; None when ok, unmapped or unknown."""
+    req = TOOL_REQUIREMENTS.get(tool)
+    if req is None or granted is None:
         return None
-    return None if needed in granted else needed
+    for stem in (req.stem, *req.also):
+        if not _held(stem, host, granted):
+            return permission_name(stem, host)
+    return None
 
 
 def missing_for_capability(capability: str, host: str, granted: frozenset[str]) -> str | None:

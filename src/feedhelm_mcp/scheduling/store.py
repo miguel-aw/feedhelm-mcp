@@ -108,6 +108,10 @@ class ScheduleStore:
     def _now(self) -> float:
         return self._clock.now().timestamp()
 
+    def now(self) -> float:
+        """The store clock as epoch seconds (what halts and blocks are measured against)."""
+        return self._now()
+
     @contextmanager
     def _tx(self) -> Iterator[None]:
         self._db.execute("BEGIN IMMEDIATE")

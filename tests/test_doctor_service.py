@@ -47,6 +47,7 @@ ORDER = [
     "quota",
     "usage",
     "write_state",
+    "meta_halt",
     "approval_mode",
     "media_bucket",
     "timezone",

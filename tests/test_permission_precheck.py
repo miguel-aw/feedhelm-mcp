@@ -86,7 +86,11 @@ def test_missing_for_capability() -> None:
 
 def test_doctor_write_permissions() -> None:
     off = Settings()
-    assert check_write_permissions(off, ["x"]).status is CheckStatus.SKIP
+    assert check_write_permissions(off, None).status is CheckStatus.SKIP
+    assert check_write_permissions(off, all_write_scopes()).status is CheckStatus.SKIP
+    listed = check_write_permissions(off, ["x"])  # features off, token lacks them: say so, as info
+    assert listed.status is CheckStatus.INFO and listed.message_key == "doctor.write_permissions.off_missing"
+    assert "instagram_manage_contents" in str(listed.fields["missing_write"])
     on = Settings(write_capabilities=["publish", "delete"])
     assert check_write_permissions(on, None).message_key == "doctor.write_permissions.unknown"
     bad = check_write_permissions(on, ["instagram_content_publish"])
@@ -130,3 +134,13 @@ async def test_guard_dry_run_carries_the_warning_and_real_run_does_not(tmp_path:
         req, preview=preview, execute=execute, dry_run=False, confirm_token=None, idempotency_key=None
     )
     assert done.message_key == "write.done"
+
+
+def all_write_scopes() -> list[str]:
+    return [
+        "instagram_basic",
+        "instagram_content_publish",
+        "instagram_manage_comments",
+        "instagram_manage_contents",
+        "instagram_manage_messages",
+    ]

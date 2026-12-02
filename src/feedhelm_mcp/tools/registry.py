@@ -12,12 +12,15 @@ from feedhelm_mcp.safety.context import SafetyContext, build_safety_context
 from feedhelm_mcp.safety.gate import assert_no_leaked_writes, enabled_capabilities, filter_specs
 from feedhelm_mcp.tools.account import account_specs
 from feedhelm_mcp.tools.audit import audit_specs
+from feedhelm_mcp.tools.collaboration import collaboration_specs
 from feedhelm_mcp.tools.comments import comments_specs
 from feedhelm_mcp.tools.descriptions import label_problems
+from feedhelm_mcp.tools.discovery import discovery_specs
 from feedhelm_mcp.tools.insights import insights_specs
 from feedhelm_mcp.tools.limits import limits_specs
 from feedhelm_mcp.tools.media import media_specs
 from feedhelm_mcp.tools.messages import messages_specs
+from feedhelm_mcp.tools.permission_precheck import precheck_permission
 from feedhelm_mcp.tools.runtime import ReadRuntime
 from feedhelm_mcp.tools.spec import ToolSpec
 from feedhelm_mcp.tools.status import status_specs
@@ -48,6 +51,7 @@ def build_read_specs(
     safety: SafetyContext | None = None,
     scheduler_line: Callable[[], Awaitable[str]] | None = None,
     autoreply_line: Callable[[], Awaitable[str | None]] | None = None,
+    halt_notice: Callable[[], str | None] | None = None,
 ) -> list[ToolSpec]:
     context = safety or build_safety_context(loaded.settings, rt.redactor, SystemWallClock())
     specs = [
@@ -57,12 +61,15 @@ def build_read_specs(
             version,
             scheduler_line=scheduler_line,
             autoreply_line=autoreply_line,
+            halt_notice=halt_notice,
             lang=rt.lang,
         ),
         *account_specs(rt),
         *media_specs(rt),
         *insights_specs(rt),
         *comments_specs(rt),
+        *discovery_specs(rt),
+        *collaboration_specs(rt),
         *messages_specs(rt),
         *audit_specs(rt),
         *limits_specs(rt),
@@ -72,6 +79,9 @@ def build_read_specs(
     if problems:
         raise ValueError("; ".join(problems))
     enabled = enabled_capabilities(loaded.settings)
-    visible = [_marking(spec, context) for spec in filter_specs(specs, enabled)]
+    host = loaded.settings.graph_host
+    visible = [
+        _marking(precheck_permission(spec, host, context), context) for spec in filter_specs(specs, enabled)
+    ]
     assert_no_leaked_writes(visible, enabled)  # defence in depth: a leak must stop the server
     return visible

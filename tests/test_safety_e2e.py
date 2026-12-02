@@ -166,7 +166,7 @@ async def test_confirm_flow_token_is_single_use_and_payload_bound(
     canary: str, fake_graph: respx.MockRouter, lang: Lang
 ) -> None:
     post = mock_graph(fake_graph)
-    rig = Rig(canary, approval_mode="confirm", lang=lang, write_cap_per_hour=50, write_burst_max=50)
+    rig = Rig(canary, approval_mode="confirm", lang=lang, write_cap_per_hour=30, write_burst_max=50)
     pending = await rig.write()
     assert data(pending)["status"] == "approval_required" and post.call_count == 0
     pending_id = data(pending)["pending_id"]
@@ -194,7 +194,7 @@ async def test_cap_rejection_is_plain_and_audited(canary: str, fake_graph: respx
 
 async def test_canaries_never_leave_the_server(canary: str, fake_graph: respx.MockRouter) -> None:
     mock_graph(fake_graph)
-    rig = Rig(canary, approval_mode="confirm", write_cap_per_hour=50, write_burst_max=50)
+    rig = Rig(canary, approval_mode="confirm", write_cap_per_hour=30, write_burst_max=50)
     pending = await rig.write(text=f"{canary} please")
     token = rig.token_for(data(pending)["pending_id"])
     await rig.write(text=f"{canary} please", confirm_token=token)

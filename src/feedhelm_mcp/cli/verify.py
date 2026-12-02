@@ -83,4 +83,7 @@ async def cmd_verify(args: argparse.Namespace, redactor: Redactor) -> int:
     report = await runtime.verify_with(ctx, redactor)
     for line in render_verify(report, ctx.lang):
         emit(line, redactor)
+    notice = runtime.halt_notice(ctx.lang)
+    if notice is not None:
+        emit(notice, redactor)
     return 0 if report.ok else EXIT_ERROR

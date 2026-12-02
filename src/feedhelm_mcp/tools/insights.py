@@ -16,20 +16,27 @@ from feedhelm_mcp.services.insights_rules import (
     MAX_METRICS,
     Breakdown,
     DemographicBreakdown,
+    MediaBreakdown,
     ProductType,
+    allowed_account_metrics,
+    allowed_media_metrics,
 )
+from feedhelm_mcp.services.media import FACEBOOK_LOGIN_HOST
 from feedhelm_mcp.tools.descriptions import describe, title
 from feedhelm_mcp.tools.inputs import NumericId
 from feedhelm_mcp.tools.runtime import ReadRuntime
+from feedhelm_mcp.tools.shapes import METRIC, SHORT_SCHEMA_MAX
 from feedhelm_mcp.tools.spec import ToolSpec
 
-MetricName = Annotated[str, Field(pattern=r"^[a-z_]{1,64}$")]
+MetricName = Annotated[str, Field(max_length=SHORT_SCHEMA_MAX), METRIC]
 
 DESCRIPTION = describe(
     "Shows numbers for one post (reach, views, likes, comments and similar) for the right kind of "
-    "post. Pass metrics to choose; removed metrics such as impressions are refused with a "
-    "replacement. Numbers can take up to 48 hours to appear and are never reported as 0 when "
-    "missing.",
+    "post. Pass metrics to choose (for a Story: replies, navigation, link_clicks; Facebook Login also "
+    "has total_views, total_likes and total_comments); removed or unknown metrics are refused with "
+    "the list of allowed ones. breakdown splits profile_activity (action_type) or a Story's "
+    "navigation (story_navigation_action_type). Numbers can take up to 48 hours to appear and are "
+    "never reported as 0 when missing.",
     experimental=True,
 )
 
@@ -49,6 +56,9 @@ class AccountInsightsResult(AccountInsights):
 
 def _account_notes(rt: ReadRuntime, insights: AccountInsights) -> list[str]:
     notes: list[str] = []
+    if insights.refused:
+        names = ", ".join(allowed_account_metrics(rt.settings.graph_version))
+        notes.append(t("tool.insights.allowed_account", rt.lang, metrics=names))
     if any(r.reason == "removed" for r in insights.refused):
         notes.append(t("tool.insights.use_views", rt.lang))
     if any(v.status == "no_data_yet" for v in insights.values):
@@ -66,6 +76,17 @@ class MediaInsightsResult(MediaInsights):
 
 def _notes(rt: ReadRuntime, insights: MediaInsights) -> list[str]:
     notes: list[str] = []
+    if insights.refused and insights.product_type is not None:
+        names = ", ".join(
+            allowed_media_metrics(
+                insights.product_type,
+                rt.settings.graph_version,
+                facebook_login=rt.settings.graph_host == FACEBOOK_LOGIN_HOST,
+            )
+        )
+        notes.append(
+            t("tool.insights.allowed_media", rt.lang, product_type=insights.product_type, metrics=names)
+        )
     if any(r.reason == "removed" for r in insights.refused):
         notes.append(t("tool.insights.use_views", rt.lang))
     if insights.data_delayed:
@@ -82,6 +103,7 @@ def insights_specs(rt: ReadRuntime) -> list[ToolSpec]:
         media_id: NumericId,
         product_type: ProductType | None = None,
         metrics: Annotated[list[MetricName] | None, Field(max_length=MAX_METRICS)] = None,
+        breakdown: MediaBreakdown | None = None,
     ) -> MediaInsightsResult:
         client = rt.client()
         ig_user_id = rt.require_ig_user_id()
@@ -93,6 +115,7 @@ def insights_specs(rt: ReadRuntime) -> list[ToolSpec]:
             version=rt.settings.graph_version,
             requested=metrics,
             product_type=product_type,
+            breakdown=breakdown,
         )
         return MediaInsightsResult(**insights.model_dump(), notes=_notes(rt, insights))
 

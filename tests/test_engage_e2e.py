@@ -26,7 +26,7 @@ async def _names(canary: str, capabilities: list[str]) -> set[str]:
 
 async def test_each_capability_lists_exactly_its_phase7_tools(canary: str) -> None:
     base = await _names(canary, [])
-    assert len(base) == 12 and not base & (COMMENT_TOOLS | DM_TOOLS)
+    assert len(base) == 18 and not base & (COMMENT_TOOLS | DM_TOOLS)
     assert await _names(canary, ["comments"]) - base == COMMENT_TOOLS
     assert await _names(canary, ["messages"]) - base == DM_TOOLS
     assert await _names(canary, ["publish"]) - base == set()

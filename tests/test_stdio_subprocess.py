@@ -115,6 +115,12 @@ def test_stdio_lists_read_only_tools(tmp_path: Path, canary: str) -> None:
         "get_account_insights",
         "list_comments",
         "list_comment_replies",
+        "list_tagged_media",
+        "get_mention",
+        "get_public_business_profile",
+        "list_collaboration_invites",
+        "list_collaborative_media",
+        "list_stories",
         "list_audit_log",
         "get_write_limits",
     }
@@ -123,7 +129,11 @@ def test_stdio_lists_read_only_tools(tmp_path: Path, canary: str) -> None:
         assert tool["annotations"]["destructiveHint"] is False, name
     for name in ("get_media_insights", "get_account_insights"):
         assert "[EXPERIMENTAL]" in tools[name]["title"], name
-    for name in ("list_comments", "list_comment_replies"):  # verified live 2026-11-22/23
+    for name in (
+        "list_comments",
+        "list_comment_replies",
+        "list_stories",
+    ):  # verified live 2026-11-22/23, 12-02
         assert "[EXPERIMENTAL]" not in tools[name]["title"], name
     assert canary not in result.blob
     assert result.returncode == 0

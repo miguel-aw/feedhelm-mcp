@@ -22,7 +22,7 @@ def test_default_is_empty(tmp_path: Path) -> None:
 
 
 def test_constants_match_literal() -> None:
-    assert WRITE_CAPABILITIES == ("publish", "comments", "messages", "delete")
+    assert WRITE_CAPABILITIES == ("publish", "comments", "messages", "delete", "collaboration")
     assert get_args(WriteCapability.__value__) == WRITE_CAPABILITIES
 
 

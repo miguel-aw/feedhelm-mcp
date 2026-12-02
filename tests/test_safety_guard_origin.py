@@ -35,8 +35,8 @@ async def test_audit_lines_carry_origin_and_remote(tmp_path: Path) -> None:
 
 
 async def test_local_writes_skip_caps_and_pacer(tmp_path: Path) -> None:
-    ctx = make(tmp_path)
-    for i in range(12):  # default burst cap is 5
+    ctx = make(tmp_path, limits={"write_burst_max": 2})
+    for i in range(12):  # well past the burst cap of 2
         await run(ctx, replace(req(args={**ARGS, "n": i}), local=True))
     assert len(ctx.executed) == 12
     # and they do not starve a real write afterwards
@@ -45,7 +45,7 @@ async def test_local_writes_skip_caps_and_pacer(tmp_path: Path) -> None:
 
 
 async def test_remote_writes_still_hit_the_burst_cap(tmp_path: Path) -> None:
-    ctx = make(tmp_path)
+    ctx = make(tmp_path, limits={"write_burst_max": 5})
     with pytest.raises(SafetyProblem) as problem:
         for i in range(6):
             await run(ctx, req(args={**ARGS, "n": i}))
@@ -74,7 +74,7 @@ async def test_interactive_origin_in_confirm_mode_still_needs_approval(tmp_path:
 
 
 async def test_scheduled_origin_still_respects_caps(tmp_path: Path) -> None:
-    ctx = make(tmp_path)
+    ctx = make(tmp_path, limits={"write_burst_max": 5})
     with pytest.raises(SafetyProblem) as problem:
         for i in range(6):
             await run(ctx, replace(req(args={**ARGS, "n": i}), origin="scheduled"))
@@ -233,7 +233,7 @@ async def test_autoreply_origin_still_needs_the_capability(tmp_path: Path) -> No
 
 
 async def test_autoreply_origin_still_respects_caps(tmp_path: Path) -> None:
-    ctx = make(tmp_path)
+    ctx = make(tmp_path, limits={"write_burst_max": 5})
     with pytest.raises(SafetyProblem) as problem:
         for i in range(6):
             await run(ctx, replace(req(args={**ARGS, "n": i}), origin="autoreply"))
@@ -265,7 +265,7 @@ async def test_ai_origin_still_needs_the_capability_and_respects_the_caps(tmp_pa
     ctx = make(tmp_path, capabilities=())
     with pytest.raises(SafetyProblem):
         await run(ctx, replace(req(), origin="autoreply_ai", ai_send_mode=True))
-    ctx2 = make(tmp_path / "two")
+    ctx2 = make(tmp_path / "two", limits={"write_burst_max": 5})
     with pytest.raises(SafetyProblem) as problem:
         for i in range(6):
             await run(ctx2, replace(req(args={**ARGS, "n": i}), origin="autoreply_ai", ai_send_mode=True))

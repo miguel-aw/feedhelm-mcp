@@ -78,11 +78,14 @@ class Settings(BaseSettings):
     min_request_interval_seconds: float = Field(default=1.0, ge=0, le=60)
     write_capabilities: list[WriteCapability] = Field(default_factory=list)
     # Write safety: tunable caps, pacing, TTLs; not written by the wizard.
-    write_cap_per_hour: int = Field(default=10, ge=1)
-    write_cap_per_day: int = Field(default=40, ge=1)
-    write_burst_max: int = Field(default=5, ge=1)
-    write_burst_window_seconds: int = Field(default=60, ge=1)
-    write_min_interval_seconds: float = Field(default=5, ge=0)
+    # Human-paced defaults (2026-12). Each has a hard ceiling so no setting can make the tool reckless.
+    write_cap_per_hour: int = Field(default=4, ge=1, le=30)
+    write_cap_per_day: int = Field(default=12, ge=1, le=100)
+    write_burst_max: int = Field(default=2, ge=1, le=50)
+    write_burst_window_seconds: int = Field(default=900, ge=1)
+    write_min_interval_seconds: float = Field(default=300, ge=0)
+    # After a Meta block-style answer, every write stops for this long (hours, up to a week).
+    meta_block_cooldown_hours: int = Field(default=24, ge=1, le=168)
     approval_ttl_seconds: int = Field(default=600, ge=1)
     idempotency_window_seconds: int = Field(default=3600, ge=1)
     audit_max_bytes: int = Field(default=1_000_000, ge=1)
@@ -122,8 +125,8 @@ class Settings(BaseSettings):
     runner_log_max_bytes: int = Field(default=1_048_576, ge=65536, le=104_857_600)
     write_lock_wait_seconds: int = Field(default=10, ge=0, le=30)
     # Comment autopilot (experimental, off until enabled at setup): pacing, age window, retention.
-    autoreply_cap_per_hour: int = Field(default=3, ge=1, le=10)
-    autoreply_cap_per_day: int = Field(default=15, ge=1, le=40)
+    autoreply_cap_per_hour: int = Field(default=2, ge=1, le=6)
+    autoreply_cap_per_day: int = Field(default=8, ge=1, le=30)
     autoreply_min_interval_minutes: int = Field(default=10, ge=5, le=120)
     autoreply_per_user_per_day: int = Field(default=1, ge=1, le=5)
     # Per person: the code cuts these to hard ceilings (see autoreply/ceilings.py).

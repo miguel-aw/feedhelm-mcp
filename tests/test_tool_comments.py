@@ -67,11 +67,11 @@ async def test_schemas(read_runtime: ReadRuntime, graph_redactor: Redactor) -> N
         schema = tools[name].input_schema
         props = schema["properties"]
         assert arg in schema["required"]
-        assert props[arg]["pattern"] == r"^\d{1,32}$"
+        assert "pattern" not in props[arg] and props[arg]["maxLength"] == 256
         assert props["limit"]["minimum"] == 1
         assert props["limit"]["maximum"] == 50
         assert props["limit"]["default"] == 20
-        assert "pattern" in str(props["after"])
+        assert "maxLength" in str(props["after"])
     flag = tools["list_comments"].input_schema["properties"]["include_replies"]
     assert flag["type"] == "boolean"
     assert flag["default"] is False

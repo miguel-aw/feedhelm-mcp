@@ -45,6 +45,18 @@ This behavior was reported from real use and is not described in Meta's public d
 - **Not ready yet:** a video needs a minute or more to process. Check the status again before publishing.
 - **Never publish twice by hand:** if you are unsure whether a post went out, look at your profile first. The tool does not retry a publish on its own, to avoid duplicates.
 
+## Staying on the right side of Meta
+
+If every change is refused with a message saying changes are stopped on purpose, the circuit breaker is on: Meta answered with a block-style error, so the tool stopped everything for a cooling-off time (24 hours by default). It never retries by itself. Reading still works, but the account may be restricted.
+
+1. **Do nothing for now.** Do not retry, do not create an app, portfolio or ad account, and do not generate tokens again and again.
+2. Open **Account Status** in the Instagram app and read it.
+3. If you want a review, write the request yourself, truthfully. Never let an assistant click "Request review" or write it for you.
+4. When the cooling-off time is over and the account looks fine, run `feedhelm resume` in your own terminal. Before the time is over it also needs `--early`; waiting is safer.
+5. Then go slowly: one change at a time. The pacing defaults are explained in [Safety and approval](safety.md).
+
+An advertising restriction of a business portfolio is separate from the Instagram account itself, and posting through the API may keep working. A restricted portfolio might also block creating a token with some permissions (not verified). Do not use browser automation on Meta pages while you wait.
+
 ## Full error table
 
 Every error the tool recognizes. A `*` in the first column means any code. If your error is not here, the tool shows a general message and the details line; `feedhelm doctor` can help whoever supports you.

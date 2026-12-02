@@ -16,7 +16,7 @@ from feedhelm_mcp.safety.verified import (
     row_for,
 )
 
-ALL_CAPABILITIES = ["publish", "delete", "comments", "messages"]
+ALL_CAPABILITIES = ["publish", "delete", "comments", "messages", "collaboration"]
 # Pinned here as well: a new tool can never be added to the grandfathered set unnoticed.
 UNLABELLED_BEFORE_MATRIX = frozenset(
     {
@@ -57,6 +57,8 @@ FILE_PUBLISH_LIVE = {
     "publish_carousel_file": "2026-11-30",
     "publish_story_file": "2026-12-02",
 }
+# list_stories: worked once on Facebook Login (2026-12-02), quick 261202-fx2.
+STORIES_LIVE = {"list_stories": "2026-12-02"}
 PHASE7_TOOLS = frozenset(
     {
         "list_comments",
@@ -105,7 +107,7 @@ def tie_problems(flags: dict[str, bool]) -> list[str]:
 
 def test_every_listed_tool_has_exactly_one_row_and_no_row_is_stale() -> None:
     flags = listed_tools()
-    assert len(flags) == 36
+    assert len(flags) == 43
     tools = [row.tool for row in VERIFIED_MATRIX]
     assert len(tools) == len(set(tools)) and tools == sorted(tools)
     assert set(tools) == set(flags)
@@ -157,9 +159,9 @@ def test_grandfathered_set_is_frozen_and_honest() -> None:
 def test_only_the_live_tried_tools_are_verified_so_far() -> None:
     assert {r.tool for r in VERIFIED_MATRIX if is_verified(r)} == LIVE_VERIFIED | set(PHASE7_LIVE) | set(
         PHASE8_LIVE
-    ) | set(FILE_PUBLISH_LIVE)
+    ) | set(FILE_PUBLISH_LIVE) | set(STORIES_LIVE)
     assert row_for("publish_carousel").date == "2026-11-26" and row_for("list_media").date == "2026-11-21"
-    for name, date in {**PHASE7_LIVE, **PHASE8_LIVE, **FILE_PUBLISH_LIVE}.items():
+    for name, date in {**PHASE7_LIVE, **PHASE8_LIVE, **FILE_PUBLISH_LIVE, **STORIES_LIVE}.items():
         assert (row_for(name).date, row_for(name).login_path) == (date, "facebook_login")
     for name in LIVE_VERIFIED:
         row = row_for(name)

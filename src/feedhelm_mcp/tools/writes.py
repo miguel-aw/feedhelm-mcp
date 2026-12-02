@@ -10,6 +10,7 @@ from feedhelm_mcp.config.settings import Settings
 from feedhelm_mcp.publish.deps import PublishDeps
 from feedhelm_mcp.publish.file_ports import FilePorts
 from feedhelm_mcp.safety.wiring import GuardPort
+from feedhelm_mcp.tools.collaboration_writes import collaboration_write_specs
 from feedhelm_mcp.tools.comment_inbox import InboxDeps, inbox_read_specs, inbox_write_specs
 from feedhelm_mcp.tools.comment_writes import comment_write_specs
 from feedhelm_mcp.tools.dm_writes import dm_write_specs
@@ -50,6 +51,7 @@ def build_write_specs(
         specs.extend(undo_specs(rt, guard, settings))
         specs.extend(comment_write_specs(rt, guard, settings))
         specs.extend(dm_write_specs(rt, guard, settings))
+        specs.extend(collaboration_write_specs(rt, guard, settings))
     if guard is not None and publish_deps is not None:
         specs.extend(publish_specs(rt, guard, settings, publish_deps))
         specs.extend(publish_story_specs(rt, guard, settings, publish_deps))

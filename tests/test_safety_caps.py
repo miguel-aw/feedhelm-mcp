@@ -141,8 +141,8 @@ def test_allowed_verdict_has_no_reason_or_wait(tmp_path: Path) -> None:
 
 def test_policy_from_settings() -> None:
     policy = CapPolicy.from_settings(Settings(write_cap_per_hour=7, write_burst_max=2))
-    assert policy.per_hour == 7 and policy.burst_max == 2 and policy.per_day == 40
-    assert policy.burst_window_seconds == 60
+    assert policy.per_hour == 7 and policy.burst_max == 2 and policy.per_day == 12
+    assert policy.burst_window_seconds == 900 and policy.min_interval_seconds == 300
 
 
 def test_minutes_rounds_up_and_is_at_least_one() -> None:
@@ -220,3 +220,50 @@ def test_wait_for_times_is_at_least_one_second() -> None:
 
     now = 10_000.0
     assert wait_for_times([now - 3600 + 0.2], now, 3600, 1) == 1
+
+
+def test_minimum_interval_blocks_a_second_write_until_the_gap_has_passed(tmp_path: Path) -> None:
+    clock = FakeWallClock()
+    log = _log(tmp_path, clock)
+    policy = CapPolicy(
+        per_hour=30, per_day=100, burst_max=50, burst_window_seconds=60, min_interval_seconds=300
+    )
+    assert _verdict(log, clock, policy).allowed is True
+    _event(log)
+    clock.advance(100)
+    verdict = _verdict(log, clock, policy)
+    assert verdict.allowed is False and verdict.reason == "interval"
+    assert verdict.retry_after_seconds == 200
+    assert verdict.reason_key == "write.cap_reason_interval"
+    clock.advance(201)
+    assert _verdict(log, clock, policy).allowed is True
+
+
+def test_no_interval_when_it_is_zero(tmp_path: Path) -> None:
+    clock = FakeWallClock()
+    log = _log(tmp_path, clock)
+    _event(log)
+    assert _verdict(log, clock, POLICY).allowed is True
+
+
+def test_shipped_defaults_are_human_paced() -> None:
+    s = Settings()
+    assert s.write_min_interval_seconds >= 300
+    assert s.write_cap_per_hour <= 4 and s.write_cap_per_day <= 12
+    assert s.min_request_interval_seconds >= 1
+    assert s.autoreply_min_interval_minutes * 60 >= 300
+    assert s.runner_max_per_tick == 1
+
+
+@pytest.mark.parametrize(
+    ("name", "too_high"),
+    [
+        ("write_cap_per_hour", 31),
+        ("write_cap_per_day", 101),
+        ("write_burst_max", 51),
+        ("autoreply_cap_per_hour", 7),
+    ],
+)
+def test_hard_ceilings_hold(name: str, too_high: int) -> None:
+    with pytest.raises(ValueError, match=name):
+        Settings(**{name: too_high})  # type: ignore[arg-type]

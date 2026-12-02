@@ -133,7 +133,7 @@ def test_secrets_warning_present_in_both_languages() -> None:
 
 def test_every_registered_tool_is_documented(read_runtime: ReadRuntime) -> None:
     names = [s.name for s in build_read_specs(read_runtime, load_settings(), "0.1.0")]
-    assert len(names) == 12
+    assert len(names) == 18
     for name in names:
         for rel, text in READMES.items():
             assert text.count(f"`{name}`") >= 1, f"{rel}: {name}"
@@ -270,7 +270,9 @@ def test_every_tool_of_a_full_server_is_documented_twice() -> None:
 
     from tests.fakes.engage_tool_rig import EngageToolRig
 
-    rig = EngageToolRig("CANARY-readme", write_capabilities=["publish", "comments", "messages", "delete"])
+    rig = EngageToolRig(
+        "CANARY-readme", write_capabilities=["publish", "comments", "messages", "delete", "collaboration"]
+    )
     names = {tool.name for tool in asyncio.run(rig.tools())}
     assert {"list_conversations", "read_conversation"} <= names
     for name in names:

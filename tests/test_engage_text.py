@@ -1,6 +1,7 @@
 """DM and reply text limits, bounded input types and the margin setting."""
 
 from pathlib import Path
+from typing import get_args
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
@@ -14,6 +15,7 @@ from feedhelm_mcp.engage.text import (
     reply_text_problems,
 )
 from feedhelm_mcp.tools.inputs import CommentText, ConversationId, DmText
+from feedhelm_mcp.tools.shapes import Shape
 
 
 def test_limits() -> None:
@@ -42,9 +44,13 @@ def test_reply_text() -> None:
 def test_conversation_id() -> None:
     adapter = TypeAdapter(ConversationId)
     assert adapter.validate_python("aWdfZAG06-Q1x_9")
-    for bad in ("a.b", "a/b", "", "a" * 257):
+    for too_long in ("a" * 513,):  # the schema only bounds the length; the strict shape is in feedhelm
         with pytest.raises(ValidationError):
-            adapter.validate_python(bad)
+            adapter.validate_python(too_long)
+    shape = next(m for m in get_args(ConversationId) if isinstance(m, Shape))
+    assert shape.accepts("aWdfZAG06-Q1x_9") and shape.accepts("a" * 256)
+    for bad in ("a.b", "a/b", "", "a" * 257, "a\n"):
+        assert not shape.accepts(bad)
 
 
 def test_text_inputs_bounded() -> None:

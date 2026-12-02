@@ -35,6 +35,7 @@ from feedhelm_mcp.tools.publish_requests import (
 )
 from feedhelm_mcp.tools.publish_run import PublishService
 from feedhelm_mcp.tools.runtime import ReadRuntime
+from feedhelm_mcp.tools.shapes import JOB_ID, SHORT_SCHEMA_MAX
 from feedhelm_mcp.tools.spec import ToolSpec
 
 PERMISSION = "instagram_content_publish"
@@ -203,7 +204,8 @@ def publish_specs(rt: ReadRuntime, guard: GuardPort, settings: Settings, deps: P
     async def continue_publish(
         job_id: Annotated[
             str | None,
-            Field(default=None, pattern=r"^[0-9a-f]{32}$", description="Job id from an earlier publish"),
+            Field(default=None, max_length=SHORT_SCHEMA_MAX, description="Job id from an earlier publish"),
+            JOB_ID,
         ] = None,
         dry_run: DryRun = False,
         confirm_token: ConfirmToken = None,

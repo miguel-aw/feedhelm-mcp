@@ -45,6 +45,18 @@ Esse comportamento foi relatado no uso real e não está na documentação públ
 - **Ainda não está pronto:** um vídeo leva um minuto ou mais para processar. Confira o status de novo antes de publicar.
 - **Nunca publique duas vezes na mão:** se você não tem certeza de que o post saiu, olhe o seu perfil primeiro. A ferramenta não tenta publicar de novo sozinha, para evitar duplicatas.
 
+## Do jeito certo com a Meta
+
+Se toda alteração é recusada com uma mensagem dizendo que as alterações estão paradas de propósito, o disjuntor está ligado: a Meta respondeu com um erro de bloqueio, então a ferramenta parou tudo por um tempo de espera (24 horas por padrão). Ela nunca tenta de novo sozinha. Ler continua funcionando, mas a conta pode estar restrita.
+
+1. **Não faça nada por enquanto.** Não tente de novo, não crie app, portfólio nem conta de anúncios, e não gere token várias vezes seguidas.
+2. Abra o **Status da conta** no app do Instagram e leia.
+3. Se quiser pedir revisão, escreva o pedido você mesmo, com sinceridade. Nunca deixe um assistente clicar em "Solicitar revisão" nem escrever por você.
+4. Passado o tempo de espera, e se a conta parecer bem, rode `feedhelm resume` no seu próprio terminal. Antes do fim do tempo também é preciso `--early`; esperar é mais seguro.
+5. Depois vá devagar: uma alteração por vez. Os ritmos padrão estão explicados em [Segurança e aprovação](safety.md).
+
+Uma restrição de anúncios de um portfólio de negócios é separada da conta do Instagram em si, e publicar pela API pode continuar funcionando. Um portfólio restrito também pode impedir a criação de um token com algumas permissões (não verificado). Não use automação de navegador nas páginas da Meta enquanto espera.
+
 ## Tabela completa de erros
 
 Todos os erros que a ferramenta reconhece. Um `*` na primeira coluna quer dizer qualquer código. Se o seu erro não está aqui, a ferramenta mostra uma mensagem geral e a linha de detalhes; o `feedhelm doctor` pode ajudar quem for dar suporte.

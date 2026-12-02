@@ -180,7 +180,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return cmd_approve(args, redactor)  # interactive and synchronous, no event loop
     if args.command == "runner" and args.runner_action == "status":
         return cmd_runner_status(args, redactor)  # local and synchronous, no event loop
-    if args.command == "runner" and args.runner_action == "resume":
+    if args.command == "resume" or (args.command == "runner" and args.runner_action == "resume"):
         return cmd_runner_resume(args, redactor)  # interactive and synchronous, no event loop
     if args.command == "runner" and args.runner_action == "install":
         return cmd_runner_install(args, redactor)  # interactive and synchronous, no event loop

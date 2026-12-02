@@ -37,6 +37,7 @@ from feedhelm_mcp.runner.replay import ReplayContext
 from feedhelm_mcp.runner.tick import run_tick
 from feedhelm_mcp.safety.clock import SystemWallClock
 from feedhelm_mcp.safety.store import SAFETY_DB_NAME, open_db
+from feedhelm_mcp.scheduling import meta_halt
 from feedhelm_mcp.scheduling.model import RUNNER_DIR, RUNNER_LOG_NAME, RunnerKey, ScheduleState
 from feedhelm_mcp.scheduling.status import RunnerStatus, runner_health
 from feedhelm_mcp.scheduling.store import ScheduleStore
@@ -73,6 +74,16 @@ def add_runner_parser(sub: Any) -> None:
         action.add_argument("--lang", choices=["en", "pt-BR"], default=None, help="output language")
         if name in ("resume", "install", "uninstall"):
             action.add_argument("--yes", action="store_true", help="do not ask; use only when you are sure")
+        if name == "resume":
+            action.add_argument(
+                "--early", action="store_true", help="resume before the cooling-off time ends"
+            )
+    resume = sub.add_parser("resume", help="start changes again after Meta signalled a restriction")
+    resume.add_argument("--config", type=Path, default=None, help="path to config.toml")
+    resume.add_argument("--env-file", type=Path, default=None, help="path to a .env file")
+    resume.add_argument("--lang", choices=["en", "pt-BR"], default=None, help="output language")
+    resume.add_argument("--yes", action="store_true", help="do not ask; use only when you are sure")
+    resume.add_argument("--early", action="store_true", help="resume before the cooling-off time ends")
 
 
 def _context(args: argparse.Namespace, redactor: Redactor) -> runtime.CliContext | None:
@@ -199,11 +210,17 @@ def cmd_runner_resume(
         return EXIT_CONFIG
     lang: Lang = ctx.lang
     store = _open_store(SystemWallClock(), create=False)
-    if store is None or store.runner_get(RunnerKey.HALTED_REASON) is None:
+    info = None if store is None else meta_halt.active(store)
+    if store is None or info is None:
         emit(t("sched.runner_not_halted", lang), redactor)
         return 0
     emit(t("sched.runner_halted_note", lang), redactor)
+    emit(t("halt.resume_note", lang), redactor)
     emit(t("fix.account_locked", lang), redactor)
+    hours = info.hours_left(store.now())
+    if hours > 0 and not getattr(args, "early", False):
+        emit(t("halt.resume_cooling", lang, hours=hours), redactor, err=True)
+        return EXIT_ERROR
     if not args.yes:
         if not (is_tty or _stdin_isatty)():
             emit(t("sched.resume.needs_terminal", lang), redactor, err=True)
@@ -216,9 +233,10 @@ def cmd_runner_resume(
         if answer.strip().lower() not in YES_WORDS:
             emit(t("sched.resume.declined", lang), redactor, err=True)
             return EXIT_ERROR
-    store.runner_delete(RunnerKey.HALTED_REASON)
+    meta_halt.clear(store)
     blocks.clear_block(store)
     emit(t("sched.resume.done", lang), redactor)
+    emit(t("halt.resume_done", lang), redactor)
     return 0
 
 

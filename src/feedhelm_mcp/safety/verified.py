@@ -37,6 +37,10 @@ NOTE_LIVE_PUBLISH_CAROUSEL_FILE: Final = "verified.note_live_publish_carousel_fi
 NOTE_LIVE_PUBLISH_STORY_FILE: Final = "verified.note_live_publish_story_file"
 NOTE_LIVE_DELETE_COMMENT: Final = "verified.note_live_delete_comment"
 NOTE_LIVE_DELETE_MEDIA: Final = "verified.note_live_delete_media"
+NOTE_LIVE_LIST_STORIES: Final = "verified.note_live_list_stories"
+NOTE_TRIED_TAGGED: Final = "verified.note_tried_list_tagged_media"
+NOTE_TRIED_INVITES: Final = "verified.note_tried_list_collaboration_invites"
+NOTE_LIVE_PROFILE: Final = "verified.note_live_get_public_business_profile"
 
 
 @dataclass(frozen=True)
@@ -84,9 +88,20 @@ VERIFIED_MATRIX: Final[tuple[Verified, ...]] = (
     _before_matrix("get_container_status"),
     _before_matrix("get_media"),
     _not_tested("get_media_insights"),
+    _not_tested("get_mention"),
+    Verified(
+        "get_public_business_profile",
+        True,
+        "2026-12-02",
+        "facebook_login",
+        "meta_error",
+        NOTE_LIVE_PROFILE,
+    ),
     _before_matrix("get_publishing_quota"),
     _before_matrix("get_write_limits"),
     _before_matrix("list_audit_log"),
+    Verified("list_collaboration_invites", False, None, None, "not_tested", NOTE_TRIED_INVITES),
+    _not_tested("list_collaborative_media"),
     Verified("list_comment_inbox", False, None, None, "not_tested", "verified.note_list_comment_inbox"),
     Verified(
         "list_comment_replies", True, "2026-11-23", "facebook_login", "works", NOTE_LIVE_LIST_COMMENT_REPLIES
@@ -95,6 +110,8 @@ VERIFIED_MATRIX: Final[tuple[Verified, ...]] = (
     _not_tested("list_conversations"),
     Verified("list_media", True, "2026-11-21", "facebook_login", "works", NOTE_LIVE_LIST_MEDIA),
     Verified("list_scheduled", True, "2026-11-24", "facebook_login", "works", NOTE_LIVE_LIST_SCHEDULED),
+    Verified("list_stories", True, "2026-12-02", "facebook_login", "works", NOTE_LIVE_LIST_STORIES),
+    Verified("list_tagged_media", False, None, None, "not_tested", NOTE_TRIED_TAGGED),
     Verified("mark_comment_handled", False, None, None, "not_tested", "verified.note_mark_comment_handled"),
     Verified("publish_carousel", True, "2026-11-26", "facebook_login", "works", NOTE_LIVE_PUBLISH_CAROUSEL),
     Verified(
@@ -120,6 +137,7 @@ VERIFIED_MATRIX: Final[tuple[Verified, ...]] = (
     Verified(
         "reschedule_scheduled", True, "2026-11-25", "facebook_login", "works", NOTE_LIVE_RESCHEDULE_SCHEDULED
     ),
+    _not_tested("respond_to_collaboration_invite"),
     Verified("schedule_post", True, "2026-11-24", "facebook_login", "works", NOTE_LIVE_SCHEDULE_POST),
     _not_tested("schedule_reel"),
     _not_tested("send_dm_reply"),

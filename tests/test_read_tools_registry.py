@@ -45,11 +45,25 @@ ALL_TOOLS = {
     "get_account_insights",
     "list_comments",
     "list_comment_replies",
+    "list_tagged_media",
+    "get_mention",
+    "get_public_business_profile",
+    "list_collaboration_invites",
+    "list_collaborative_media",
+    "list_stories",
     "list_audit_log",
     "get_write_limits",
 }
-# list_comments and list_comment_replies were verified live on 2026-11-22/23 and lost the label.
-EXPERIMENTAL_TOOLS = {"get_media_insights", "get_account_insights"}
+# list_comments and list_comment_replies were verified live on 2026-11-22/23 and lost the label;
+# list_stories worked live on 2026-12-02 and lost it too.
+DISCOVERY_TOOLS = {
+    "list_tagged_media",
+    "get_mention",
+    "get_public_business_profile",
+    "list_collaboration_invites",
+    "list_collaborative_media",
+}
+EXPERIMENTAL_TOOLS = {"get_media_insights", "get_account_insights"} | DISCOVERY_TOOLS
 UNTRUSTED_TOOLS = {
     "verify_account",
     "list_media",
@@ -57,7 +71,8 @@ UNTRUSTED_TOOLS = {
     "list_comments",
     "list_comment_replies",
     "list_audit_log",
-}
+    "list_stories",
+} | DISCOVERY_TOOLS
 LOCAL_TOOLS = {"server_status", "list_audit_log", "get_write_limits"}
 IG = "/v27.0/1784000000"
 MEDIA = "/v27.0/17900000001"
@@ -75,6 +90,12 @@ CALLS: list[tuple[str, dict[str, Any]]] = [
     ("get_account_insights", {"demographics": "age"}),
     ("list_comments", {"media_id": "17900000001", "include_replies": True}),
     ("list_comment_replies", {"comment_id": "18000000001"}),
+    ("list_tagged_media", {}),
+    ("get_mention", {"kind": "caption", "mention_id": "17873440459141021"}),
+    ("get_public_business_profile", {"username": "example_shop"}),
+    ("list_collaboration_invites", {}),
+    ("list_collaborative_media", {}),
+    ("list_stories", {}),
     ("list_audit_log", {}),
     ("get_write_limits", {}),
 ]
@@ -97,18 +118,18 @@ def _server(read_runtime: ReadRuntime, redactor: Redactor) -> Any:
 
 def test_exact_tool_set(specs: dict[str, ToolSpec]) -> None:
     assert set(specs) == ALL_TOOLS
-    assert len(specs) == 12
+    assert len(specs) == 18
 
 
 def test_default_listing_has_no_dm_tools(specs: dict[str, ToolSpec]) -> None:
     assert not {"list_conversations", "read_conversation"} & set(specs)
 
 
-def test_messages_capability_lists_twelve_plus_two(read_runtime: ReadRuntime) -> None:
+def test_messages_capability_adds_two(read_runtime: ReadRuntime) -> None:
     loaded = load_settings(overrides={"write_capabilities": ["messages"]})
     names = {s.name for s in build_read_specs(read_runtime, loaded, "0.1.0")}
     assert names == ALL_TOOLS | {"list_conversations", "read_conversation"}
-    assert len(names) == 14
+    assert len(names) == 20
 
 
 def test_labels_match_flags(specs: dict[str, ToolSpec]) -> None:
@@ -173,6 +194,10 @@ def _mock_all_gets(router: respx.MockRouter) -> None:
     router.get("/v27.0/18000000001/replies").respond(
         200, json=replies_payload([comment_payload(text=COMMENT)])
     )
+    router.get(f"{IG}/tags").respond(200, json={"data": []})
+    router.get(f"{IG}/stories").respond(200, json={"data": []})
+    router.get(f"{IG}/collaboration_invites").respond(200, json={"data": []})
+    router.get(f"{IG}/collaborative_media").respond(200, json={"data": []})
 
 
 async def test_every_tool_sends_only_get(

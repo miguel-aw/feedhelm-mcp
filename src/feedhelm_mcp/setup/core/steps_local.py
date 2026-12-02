@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
 
-from feedhelm_mcp.config.capabilities import WRITE_CAPABILITIES
+from feedhelm_mcp.config.capabilities import ADVANCED_CAPABILITIES, SETUP_CAPABILITIES, WRITE_CAPABILITIES
 from feedhelm_mcp.scheduling.timeparse import is_known_zone, zone_from_localtime_target
 from feedhelm_mcp.setup.core.locations import desktop_app_dir
 from feedhelm_mcp.setup.core.model import Outcome, SetupChoices, StepId, StepResult
@@ -109,7 +109,9 @@ def step_capabilities(prompter: Prompter, choices: SetupChoices, state: SetupSta
         chosen = current
     else:
         prompter.say("setup.capabilities.intro")
-        chosen = tuple(c for c in WRITE_CAPABILITIES if prompter.ask_yes_no(CAPABILITY_KEYS[c], c in current))
+        asked = tuple(c for c in SETUP_CAPABILITIES if prompter.ask_yes_no(CAPABILITY_KEYS[c], c in current))
+        kept = tuple(c for c in ADVANCED_CAPABILITIES if c in current)  # set by hand: setup never drops it
+        chosen = (*asked, *kept)
         prompter.say("setup.capabilities.later_note")
     fields: dict[str, object] = {
         "write_capabilities": chosen,

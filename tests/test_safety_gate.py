@@ -1,7 +1,7 @@
 """Capability gating: synthetic specs, then the real registry and MCP harness."""
 
 import dataclasses
-from typing import Any
+from typing import Any, get_args
 
 import pytest
 from pydantic import BaseModel, SecretStr
@@ -15,6 +15,7 @@ from feedhelm_mcp.tools.descriptions import describe
 from feedhelm_mcp.tools.errors import make_error_text
 from feedhelm_mcp.tools.registry import build_read_specs
 from feedhelm_mcp.tools.runtime import ReadRuntime
+from feedhelm_mcp.tools.shapes import Shape
 from feedhelm_mcp.tools.spec import ToolSpec
 from tests.fakes.clock import FakeClock
 from tests.mcp_harness import call_tool, list_tools
@@ -184,15 +185,23 @@ def test_shared_write_inputs_show_in_the_schema() -> None:
     props = TypeAdapter(tool).json_schema()["properties"]
     assert set(props) == {"dry_run", "confirm_token", "idempotency_key"}
     assert props["dry_run"]["default"] is False
-    assert "pattern" in str(props["idempotency_key"]) and "pattern" in str(props["confirm_token"])
+    assert "maxLength" in str(props["idempotency_key"]) and "maxLength" in str(props["confirm_token"])
     ConfirmTokenAdapter = TypeAdapter(ConfirmToken)
     assert ConfirmTokenAdapter.validate_python(None) is None
+    # The schema only bounds the length; the strict shape is checked in feedhelm (tools/shapes.py).
+    token_shape = next(m for m in get_args(ConfirmToken) if isinstance(m, Shape))
     for bad in ("x" * 65, "has space", "a/b", ""):
-        with pytest.raises(ValueError):
-            ConfirmTokenAdapter.validate_python(bad)
+        assert not token_shape.accepts(bad)
+    assert token_shape.accepts("abc_DEF-123")
+    key_shape = next(m for m in get_args(IdemKey) if isinstance(m, Shape))
     for bad in ("short", "a" * 65, "bad key!!"):
+        assert not key_shape.accepts(bad)
+    assert key_shape.accepts("request-0001")
+    for too_long in ("x" * 300,):
         with pytest.raises(ValueError):
-            TypeAdapter(IdemKey).validate_python(bad)
+            ConfirmTokenAdapter.validate_python(too_long)
+        with pytest.raises(ValueError):
+            TypeAdapter(IdemKey).validate_python(too_long)
 
 
 async def test_build_guard_is_lazy_and_shares_the_taint_clock(tmp_path: Any) -> None:

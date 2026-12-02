@@ -8,11 +8,11 @@ from feedhelm_mcp.config.settings import ConfigError, load_settings
 from feedhelm_mcp.setup.core.config_toml import OWNED_KEYS
 
 DEFAULTS = {
-    "write_cap_per_hour": 10,
-    "write_cap_per_day": 40,
-    "write_burst_max": 5,
-    "write_burst_window_seconds": 60,
-    "write_min_interval_seconds": 5,
+    "write_cap_per_hour": 4,
+    "write_cap_per_day": 12,
+    "write_burst_max": 2,
+    "write_burst_window_seconds": 900,
+    "write_min_interval_seconds": 300,
     "approval_ttl_seconds": 600,
     "idempotency_window_seconds": 3600,
     "audit_max_bytes": 1_000_000,

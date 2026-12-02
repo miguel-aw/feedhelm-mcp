@@ -17,7 +17,7 @@ from typing import Final, Literal
 from feedhelm_mcp.config.settings import Settings
 from feedhelm_mcp.safety.audit import AuditLog
 
-type CapReason = Literal["hour", "day", "burst"]
+type CapReason = Literal["hour", "day", "burst", "interval"]
 
 COUNTED_EVENT: Final = "started"
 HOUR_SECONDS: Final = 3600
@@ -26,6 +26,7 @@ REASON_KEYS: Final[dict[str, str]] = {
     "hour": "write.cap_reason_hour",
     "day": "write.cap_reason_day",
     "burst": "write.cap_reason_burst",
+    "interval": "write.cap_reason_interval",
 }
 
 
@@ -35,6 +36,7 @@ class CapPolicy:
     per_day: int
     burst_max: int
     burst_window_seconds: int
+    min_interval_seconds: int = 0
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "CapPolicy":
@@ -43,6 +45,7 @@ class CapPolicy:
             per_day=settings.write_cap_per_day,
             burst_max=settings.write_burst_max,
             burst_window_seconds=settings.write_burst_window_seconds,
+            min_interval_seconds=math.ceil(settings.write_min_interval_seconds),
         )
 
 
@@ -89,6 +92,9 @@ def check_caps(log: AuditLog, policy: CapPolicy, now: datetime) -> CapVerdict:
         ("hour", HOUR_SECONDS, policy.per_hour),
         ("day", DAY_SECONDS, policy.per_day),
         ("burst", policy.burst_window_seconds, policy.burst_max),
+    ) + (
+        # A minimum gap is a window of one: the next attempt waits until the last one is old enough.
+        (("interval", policy.min_interval_seconds, 1),) if policy.min_interval_seconds > 0 else ()
     )
     worst: tuple[CapReason, int] | None = None
     for reason, window, limit in windows:

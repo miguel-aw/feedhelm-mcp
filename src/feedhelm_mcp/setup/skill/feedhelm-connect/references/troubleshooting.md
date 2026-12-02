@@ -18,6 +18,16 @@ Sentence to use:
 - pt-BR: "A Meta pausou o acesso por atividade incomum. Abra developers.facebook.com/r/user/error, escolha 'Confirmar conta' e siga os passos (código por e-mail, teste de robô e código por SMS). Eu não faço isso por você. O acesso volta em alguns minutos. Depois vamos mais devagar."
 - EN: "Meta paused access because of unusual activity. Open developers.facebook.com/r/user/error, choose 'Confirm account' and follow the steps (email code, robot check and SMS code). I do not do that part for you. Access comes back in a few minutes. After that we go slower."
 
+## Meta restricted the business portfolio or the account (advertising, "automation")
+
+Cause: Meta can restrict a business portfolio for advertising when it believes the account was created or used with automation that does not follow its rules. Browser automation of Meta pages may have been part of it; nobody knows for sure. Organic posting through the API can still work while ads are restricted: the advertising restriction of a portfolio is separate from the Instagram account itself.
+
+What you do: stop all page actions. Tell the person plainly. Never click "Request review" or any appeal button, never create a second portfolio, app or ad account to get around it, and never generate tokens again and again. The person opens Account Status in the Instagram app, reads it, and writes any review request themselves, truthfully. Then wait.
+
+Sentence to use:
+- pt-BR: "A Meta restringiu o portfólio ou a conta. Vou parar de mexer nas telas. Abra o Status da conta no app do Instagram e leia o que aparece. Se quiser pedir revisão, escreva você mesmo(a), com sinceridade; eu não clico nesse botão. Não crie outro portfólio, app ou conta de anúncios para contornar. Melhor esperar."
+- EN: "Meta restricted the portfolio or the account. I will stop touching the screens. Open Account Status in the Instagram app and read what it says. If you want a review, write the request yourself, truthfully; I do not click that button. Do not create another portfolio, app or ad account to get around it. Waiting is best."
+
 ## Facts about this login path (these are normal, not errors)
 
 - `/me` returns an empty list on this path. That is normal. Do not use it to check the connection.

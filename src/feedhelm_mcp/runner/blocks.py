@@ -1,4 +1,4 @@
-"""Persisted stop signals of the runner: a halt (account lock), a timed block, and the capability gate.
+"""Persisted stop signals of the runner: the shared halt, a timed block, and the capability gate.
 
 All of it lives in `runner_state`, so a block set by one tick holds for the next process. Only the
 person lifts a halt (`feedhelm runner resume`); a timed block ends by itself.
@@ -8,6 +8,7 @@ from typing import Final
 
 from feedhelm_mcp.config.settings import Settings
 from feedhelm_mcp.graph.pacing import DEFAULT_RATE_LIMIT_COOLDOWN_SECONDS
+from feedhelm_mcp.scheduling import meta_halt
 from feedhelm_mcp.scheduling.model import RunnerKey
 from feedhelm_mcp.scheduling.store import ScheduleStore
 
@@ -34,8 +35,13 @@ def halted(store: ScheduleStore) -> bool:
     return store.runner_get(RunnerKey.HALTED_REASON) is not None
 
 
-def halt(store: ScheduleStore) -> None:
-    store.runner_set(RunnerKey.HALTED_REASON, HALT_ACCOUNT_LOCKED)
+def halt(
+    store: ScheduleStore,
+    reason: str = HALT_ACCOUNT_LOCKED,
+    hours: int = meta_halt.DEFAULT_COOLDOWN_HOURS,
+) -> None:
+    """The one shared halt (also written by the write guard): every writer stops until the person resumes."""
+    meta_halt.trip(store, reason, store.now(), hours)
 
 
 def block_active(store: ScheduleStore, now: float) -> bool:

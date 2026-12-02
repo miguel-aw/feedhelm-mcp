@@ -46,11 +46,12 @@ async def test_schemas(read_runtime: ReadRuntime, graph_redactor: Redactor) -> N
     assert listing["limit"]["minimum"] == 1
     assert listing["limit"]["maximum"] == 25
     assert listing["limit"]["default"] == 10
-    assert "pattern" in str(listing["after"])
+    assert "maxLength" in str(listing["after"])  # strict shape checked inside feedhelm
     for name, arg in (("get_media", "media_id"), ("get_container_status", "container_id")):
         schema = tools[name].input_schema
         assert arg in schema["required"]
-        assert schema["properties"][arg]["pattern"] == r"^\d{1,32}$"
+        assert "pattern" not in schema["properties"][arg]
+        assert schema["properties"][arg]["maxLength"] == 256
 
 
 async def test_pagination_roundtrip(

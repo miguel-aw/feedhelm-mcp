@@ -24,3 +24,13 @@ def next_cursor(body: Mapping[str, Any]) -> str | None:
     if isinstance(after, str) and valid_cursor(after):
         return after
     return None
+
+
+def after_cursor(body: Mapping[str, Any]) -> str | None:
+    """paging.cursors.after for edges that send cursors but no `next` link (Meta's tags, mentions and
+    business discovery pages say so). Without `next` the last page cannot be told apart, so the
+    final call may return an empty page."""
+    paging = body.get("paging")
+    cursors = paging.get("cursors") if isinstance(paging, Mapping) else None
+    after = cursors.get("after") if isinstance(cursors, Mapping) else None
+    return after if isinstance(after, str) and valid_cursor(after) else None

@@ -40,9 +40,10 @@ class EngageToolRig:
             "write_capabilities": ["comments"],
             "write_min_interval_seconds": 0,
             "min_request_interval_seconds": 0,
-            "write_cap_per_hour": 100,
+            "write_cap_per_hour": 30,
             "write_cap_per_day": 100,
-            "write_burst_max": 100,
+            "write_burst_max": 50,
+            "write_burst_window_seconds": 60,
         }
         loaded = load_settings(overrides={**defaults, **overrides})
         self.settings = loaded.settings

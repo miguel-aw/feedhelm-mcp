@@ -16,6 +16,7 @@ from feedhelm_mcp.services.insights_rules import (
     Audience,
     Breakdown,
     DemographicBreakdown,
+    MediaBreakdown,
     ProductType,
     RefusalReason,
     Timeframe,
@@ -33,12 +34,24 @@ _PRODUCT_TYPES: Final[frozenset[str]] = frozenset({"FEED", "REELS", "STORY"})
 _GUESS: Final[Mapping[str, ProductType]] = {"VIDEO": "REELS", "IMAGE": "FEED", "CAROUSEL_ALBUM": "FEED"}
 
 
+MAX_DEMOGRAPHIC_ROWS: Final = 45
+MAX_DIMENSION_CHARS: Final = 100
+
+
+class BreakdownRow(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    dimension: str
+    value: int
+
+
 class InsightValue(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     name: str
     value: int | None
     status: Literal["ok", "no_data_yet"]
+    breakdown_rows: list[BreakdownRow] | None = None
 
 
 class RefusedMetric(BaseModel):
@@ -64,6 +77,33 @@ class MediaInsights(BaseModel):
     data_delayed: bool
 
 
+def _rows(total: Mapping[str, Any], limit: int) -> list[BreakdownRow]:
+    blocks = total.get("breakdowns")
+    rows: list[BreakdownRow] = []
+    if not isinstance(blocks, list) or not blocks or not isinstance(blocks[0], Mapping):
+        return rows
+    results = blocks[0].get("results")
+    if not isinstance(results, list):
+        return rows
+    for result in results:
+        if len(rows) >= limit:
+            break
+        if not isinstance(result, Mapping):
+            continue
+        keys = result.get("dimension_values")
+        value = result.get("value")
+        if not isinstance(keys, list) or not isinstance(value, int) or isinstance(value, bool):
+            continue
+        label = ",".join(str(k) for k in keys)[:MAX_DIMENSION_CHARS]
+        rows.append(BreakdownRow(dimension=label, value=value))
+    return rows
+
+
+def _total(row: Mapping[str, Any]) -> Mapping[str, Any]:
+    total = row.get("total_value")
+    return total if isinstance(total, Mapping) else {}
+
+
 def _metric_value(row: Mapping[str, Any]) -> int | None:
     candidates: list[object] = []
     values = row.get("values")
@@ -78,19 +118,28 @@ def _metric_value(row: Mapping[str, Any]) -> int | None:
     return None
 
 
-def parse_values(body: Mapping[str, Any], sent: Sequence[str]) -> list[InsightValue]:
+def parse_values(
+    body: Mapping[str, Any], sent: Sequence[str], *, breakdown: bool = False
+) -> list[InsightValue]:
     rows = body.get("data")
-    found: dict[str, int | None] = {}
+    found: dict[str, Mapping[str, Any]] = {}
     if isinstance(rows, list):
         for row in rows:
             if isinstance(row, Mapping) and isinstance(row.get("name"), str):
-                found[row["name"]] = _metric_value(row)
-    return [
-        InsightValue(
-            name=name, value=found.get(name), status="ok" if found.get(name) is not None else "no_data_yet"
+                found[row["name"]] = row
+    values: list[InsightValue] = []
+    for name in sent:
+        row = found.get(name)
+        value = _metric_value(row) if row is not None else None
+        values.append(
+            InsightValue(
+                name=name,
+                value=value,
+                status="ok" if value is not None else "no_data_yet",
+                breakdown_rows=_rows(_total(row), MAX_DEMOGRAPHIC_ROWS) if breakdown and row else None,
+            )
         )
-        for name in sent
-    ]
+    return values
 
 
 async def _resolve_type(
@@ -114,6 +163,7 @@ async def read_media_insights(
     version: str,
     requested: Sequence[str] | None,
     product_type: ProductType | None,
+    breakdown: MediaBreakdown | None = None,
 ) -> MediaInsights:
     def build(**kw: Any) -> MediaInsights:
         base: dict[str, Any] = {
@@ -145,7 +195,9 @@ async def read_media_insights(
     if resolved is None:
         return build(refused=early, product_type_guessed=False)
 
-    selection = select_media_metrics(requested, resolved, version, facebook_login=host == FACEBOOK_LOGIN_HOST)
+    selection = select_media_metrics(
+        requested, resolved, version, facebook_login=host == FACEBOOK_LOGIN_HOST, breakdown=breakdown
+    )
     refused = [
         RefusedMetric(name=r.name, reason=r.reason, replacement=r.replacement) for r in selection.refused
     ]
@@ -159,26 +211,16 @@ async def read_media_insights(
     if not selection.send:
         return build(**common)
     try:
-        response = await reader.get(
-            media_id, "insights", params={"metric": ",".join(selection.send)}, account_key=ig_user_id
-        )
+        params: dict[str, str] = {"metric": ",".join(selection.send)}
+        if breakdown is not None:
+            params["breakdown"] = breakdown
+        response = await reader.get(media_id, "insights", params=params, account_key=ig_user_id)
     except GraphError as err:
         if resolved == "STORY" and err.code == NOT_ENOUGH_VIEWERS_CODE:
             return build(not_enough_viewers=True, **common)
         raise
-    values = parse_values(response.data, selection.send)
+    values = parse_values(response.data, selection.send, breakdown=breakdown is not None)
     return build(values=values, data_delayed=any(v.status == "no_data_yet" for v in values), **common)
-
-
-MAX_DEMOGRAPHIC_ROWS: Final = 45
-MAX_DIMENSION_CHARS: Final = 100
-
-
-class BreakdownRow(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    dimension: str
-    value: int
 
 
 class AccountInsightValue(BaseModel):
@@ -212,33 +254,6 @@ class AccountInsights(BaseModel):
     values: list[AccountInsightValue]
     refused: list[RefusedMetric]
     demographics: DemographicsResult | None
-
-
-def _rows(total: Mapping[str, Any], limit: int) -> list[BreakdownRow]:
-    blocks = total.get("breakdowns")
-    rows: list[BreakdownRow] = []
-    if not isinstance(blocks, list) or not blocks or not isinstance(blocks[0], Mapping):
-        return rows
-    results = blocks[0].get("results")
-    if not isinstance(results, list):
-        return rows
-    for result in results:
-        if len(rows) >= limit:
-            break
-        if not isinstance(result, Mapping):
-            continue
-        keys = result.get("dimension_values")
-        value = result.get("value")
-        if not isinstance(keys, list) or not isinstance(value, int) or isinstance(value, bool):
-            continue
-        label = ",".join(str(k) for k in keys)[:MAX_DIMENSION_CHARS]
-        rows.append(BreakdownRow(dimension=label, value=value))
-    return rows
-
-
-def _total(row: Mapping[str, Any]) -> Mapping[str, Any]:
-    total = row.get("total_value")
-    return total if isinstance(total, Mapping) else {}
 
 
 def parse_account_values(

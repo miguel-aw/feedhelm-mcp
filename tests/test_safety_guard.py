@@ -24,6 +24,7 @@ from feedhelm_mcp.safety.store import open_db
 from feedhelm_mcp.safety.taint import TaintClock
 from feedhelm_mcp.safety.tokens_issue import issue
 from tests.fakes.clock import FakeWallClock
+from tests.fakes.relaxed import RELAXED
 
 TTL = 600
 WINDOW = 3600
@@ -64,6 +65,7 @@ def make(
     capabilities: tuple[str, ...] = ("comments",),
     redactor: Redactor | None = None,
     taint: TaintClock | None = None,
+    limits: dict[str, Any] | None = None,
 ) -> Ctx:
     clock = FakeWallClock()
     settings = Settings(
@@ -71,6 +73,7 @@ def make(
         write_capabilities=list(capabilities),  # type: ignore[arg-type]
         approval_ttl_seconds=TTL,
         idempotency_window_seconds=WINDOW,
+        **{**RELAXED, **(limits or {})},
     )
     rd = redactor or Redactor()
     db = open_db(tmp_path / "state" / "safety.db")

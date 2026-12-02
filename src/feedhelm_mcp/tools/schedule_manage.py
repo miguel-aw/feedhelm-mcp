@@ -38,13 +38,17 @@ from feedhelm_mcp.tools.runtime import ReadRuntime
 from feedhelm_mcp.tools.schedule import PublishAt
 from feedhelm_mcp.tools.schedule_models import ScheduleResult
 from feedhelm_mcp.tools.schedule_run import CAPABILITY, ScheduleDeps, ScheduleService
+from feedhelm_mcp.tools.shapes import SHORT_SCHEMA_MAX, Shape
 from feedhelm_mcp.tools.spec import ToolSpec
 
 CANCEL_REASON = "sched.cancelled_by_person"
 RESCHEDULABLE = (ScheduleState.QUEUED, ScheduleState.MISSED)
 
+SCHEDULE_ID_SHAPE = Shape("tool.shape.schedule_id", SCHEDULE_ID_PATTERN)
 ScheduleId = Annotated[
-    str, Field(pattern=SCHEDULE_ID_PATTERN, description="Schedule id from schedule_post or list_scheduled")
+    str,
+    Field(max_length=SHORT_SCHEMA_MAX, description="Schedule id from schedule_post or list_scheduled"),
+    SCHEDULE_ID_SHAPE,
 ]
 
 CANCEL_DESCRIPTION = describe(

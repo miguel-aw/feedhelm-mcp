@@ -21,7 +21,8 @@ from feedhelm_mcp.graph.errors import ErrorKind, GraphError, classify
 from feedhelm_mcp.graph.models import PublishingLimit, TokenInfo
 from feedhelm_mcp.graph.usage import UsageSnapshot
 from feedhelm_mcp.publish.bucket import BucketStatus
-from feedhelm_mcp.safety.permissions import missing_for_capability
+from feedhelm_mcp.safety.permissions import CAPABILITY_STEMS, missing_for_capability
+from feedhelm_mcp.scheduling.meta_halt import HaltInfo
 from feedhelm_mcp.scheduling.status import RunnerStatus, runner_health
 from feedhelm_mcp.services.account import read_account, read_publishing_limit, support_code
 
@@ -57,6 +58,7 @@ CHECK_ORDER: Final = (
     "quota",
     "usage",
     "write_state",
+    "meta_halt",
     "approval_mode",
     "media_bucket",
     "timezone",
@@ -118,6 +120,7 @@ class DoctorInputs:
     base_is_r2_dev: bool = False
     runner_status: RunnerStatus | None = None
     autoreply_status: AutoreplyStatus | None = None
+    meta_halt: HaltInfo | None = None  # the shared halt after a Meta block-style answer
     local_zone: str | None = None  # the machine's own zone name (None when it cannot be told)
 
 
@@ -315,6 +318,19 @@ def check_timezone(settings: Settings, local_zone: str | None) -> CheckResult:
     )
 
 
+def check_meta_halt(halt: HaltInfo | None, now: datetime) -> CheckResult:
+    """Is every write stopped because Meta signalled a restriction? A local fact: no Graph call."""
+    if halt is None:
+        return _result("meta_halt", CheckStatus.PASS, "pass")
+    return _result(
+        "meta_halt",
+        CheckStatus.FAIL,
+        "halted",
+        fields={"hours": halt.hours_left(now.timestamp()), "reason": halt.reason},
+        fix_key="doctor.fix.meta_halt",
+    )
+
+
 _SCHEDULER_WARNINGS: Final = {
     "sched.runner_not_installed": ("not_installed", "doctor.fix.scheduler_install"),
     "sched.runner_not_loaded": ("not_loaded", "doctor.fix.scheduler_login_items"),
@@ -484,10 +500,27 @@ def check_permissions(scopes: list[str]) -> CheckResult:
     return _result("permissions", CheckStatus.PASS, "pass", fields=fields)
 
 
+def _write_features_off(settings: Settings, scopes: list[str] | None) -> CheckResult:
+    """No write feature is on: still say which write permissions the token lacks, for later."""
+    if scopes is None:
+        return _result("write_permissions", CheckStatus.SKIP, "not_used")
+    held = frozenset(scopes)
+    missing = [
+        name
+        for capability in CAPABILITY_STEMS
+        if (name := missing_for_capability(capability, settings.graph_host, held)) is not None
+    ]
+    if not missing:
+        return _result("write_permissions", CheckStatus.SKIP, "not_used")
+    return _result(
+        "write_permissions", CheckStatus.INFO, "off_missing", fields={"missing_write": ", ".join(missing)}
+    )
+
+
 def check_write_permissions(settings: Settings, scopes: list[str] | None) -> CheckResult:
     """Pure: for each ENABLED write capability, is its Meta permission in the token? Names only."""
     if not settings.write_capabilities:
-        return _result("write_permissions", CheckStatus.SKIP, "not_used")
+        return _write_features_off(settings, scopes)
     if scopes is None:
         return _result("write_permissions", CheckStatus.SKIP, "unknown")
     held = frozenset(scopes)
@@ -604,6 +637,7 @@ async def run_doctor(inputs: DoctorInputs, client: GraphClient | None) -> Doctor
     results["usage"] = check_usage(client.last_usage if client is not None else None)
     results["write_permissions"] = check_write_permissions(settings, scopes)
     results["write_state"] = check_write_state(settings)
+    results["meta_halt"] = check_meta_halt(inputs.meta_halt, inputs.now)
     results["approval_mode"] = check_approval_mode(settings.approval_mode)
     results["media_bucket"] = check_media_bucket(
         inputs.bucket_status, extra_installed=inputs.s3_extra_installed, base_is_r2_dev=inputs.base_is_r2_dev

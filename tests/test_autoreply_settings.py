@@ -7,8 +7,8 @@ from feedhelm_mcp.config.capabilities import WRITE_CAPABILITIES
 from feedhelm_mcp.config.settings import Settings
 
 DEFAULTS = {
-    "autoreply_cap_per_hour": 3,
-    "autoreply_cap_per_day": 15,
+    "autoreply_cap_per_hour": 2,
+    "autoreply_cap_per_day": 8,
     "autoreply_min_interval_minutes": 10,
     "autoreply_per_user_per_day": 1,
     "autoreply_max_age_hours": 24,
@@ -26,8 +26,8 @@ DEFAULTS = {
 }
 
 BOUNDS = {
-    "autoreply_cap_per_hour": (1, 10),
-    "autoreply_cap_per_day": (1, 40),
+    "autoreply_cap_per_hour": (1, 6),
+    "autoreply_cap_per_day": (1, 30),
     "autoreply_min_interval_minutes": (5, 120),
     "autoreply_per_user_per_day": (1, 5),
     "autoreply_max_age_hours": (1, 168),
@@ -102,7 +102,7 @@ def test_capabilities_accept_only_the_ai_name() -> None:
 
 
 def test_write_capabilities_are_unchanged() -> None:
-    assert WRITE_CAPABILITIES == ("publish", "comments", "messages", "delete")
+    assert WRITE_CAPABILITIES == ("publish", "comments", "messages", "delete", "collaboration")
     assert "auto_reply_ai" not in WRITE_CAPABILITIES
     with pytest.raises(ValidationError):
         make(write_capabilities=["auto_reply_ai"])

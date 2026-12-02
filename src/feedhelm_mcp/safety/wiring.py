@@ -36,6 +36,7 @@ from feedhelm_mcp.safety.scope_cache import granted_if_fresh, read_scope_cache
 from feedhelm_mcp.safety.store import SAFETY_DB_NAME, open_db
 from feedhelm_mcp.safety.taint import TaintClock
 from feedhelm_mcp.safety.write_pacer import WritePacer
+from feedhelm_mcp.scheduling.store import ScheduleStore
 
 WRITE_LOCK_NAME: Final = "write-lock"
 BUSY_SCHEDULED: Final = "write.busy_scheduled"
@@ -110,6 +111,7 @@ class LazyGuard:
             pacer=self._pacer,
             taint=safety.taint,
             permission_warning=self._permission_warning,
+            halt_store=ScheduleStore(db, safety.clock),
         )
 
     async def run(

@@ -254,7 +254,7 @@ def test_all_good_exit_0(fake_graph, monkeypatch, tmp_path, capsys, canary, meta
     _graph(fake_graph)
     assert _run(tmp_path) == 0
     out, _ = _no_leaks(capsys, canary, meta_like_canary)
-    assert sum(1 for ln in out.splitlines() if ln.startswith("[")) == 18
+    assert sum(1 for ln in out.splitlines() if ln.startswith("[")) == 19
     assert "[PROBLEM]" not in out
     assert str(tmp_path) not in out
     assert len(fake_graph.calls) == 3

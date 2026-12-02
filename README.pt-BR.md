@@ -9,7 +9,7 @@ Servidor MCP não oficial para contas profissionais do Instagram, usando a Insta
 
 ## Situação
 
-Em desenvolvimento, versão 0.2.0, **publicado no PyPI** como `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, publicar imagem, Reel e carrossel a partir de arquivos locais pelo seu próprio bucket, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
+Em desenvolvimento, versão 0.3.0 (feita localmente e ainda não publicada; a 0.2.0 é a mais recente no PyPI), pacote `feedhelm-mcp` (veja o guia de instalação). Ele lê a sua conta e, depois que você ligar, publica, comenta, responde mensagens e agenda posts. Toda ferramenta que altera a sua conta vem desligada até você liberar. Uma parte já foi testada em uma conta real (leitura, publicar imagem e carrossel, publicar imagem, Reel e carrossel a partir de arquivos locais pelo seu próprio bucket, responder, ocultar e apagar comentários, agendar e o primeiro nível das respostas automáticas); o resto, como Reels, mensagens e métricas, foi feito e testado só contra uma Graph API simulada e está marcado [EXPERIMENTAL]. A [matriz de verificação](docs/VERIFIED.md) é o registro honesto do que foi testado ao vivo.
 
 ## O que ele faz
 
@@ -181,12 +181,31 @@ As ferramentas da primeira tabela só leem; nenhuma altera sua conta. Textos esc
 | `get_account_insights` | Totais diários da conta e detalhamento opcional do público | somente leitura, [EXPERIMENTAL] |
 | `list_comments` | Lista os comentários de uma publicação, do mais novo ao mais antigo | somente leitura |
 | `list_comment_replies` | Lista as respostas a um comentário | somente leitura |
+| `list_tagged_media` | Lista publicações de outras contas que marcam você | somente leitura, [EXPERIMENTAL] |
+| `get_mention` | Mostra um comentário ou uma legenda que menciona você com @, buscado pelo id (Login do Facebook) | somente leitura, [EXPERIMENTAL] |
+| `get_public_business_profile` | Números públicos e publicações recentes de uma outra conta profissional, pelo nome de usuário (Login do Facebook) | somente leitura, [EXPERIMENTAL] |
+| `list_collaboration_invites` | Lista convites pendentes para colaborar na publicação de outra conta (Login do Facebook) | somente leitura, [EXPERIMENTAL] |
+| `list_collaborative_media` | Lista publicações de outras contas em que você é colaborador aceito (Login do Facebook) | somente leitura, [EXPERIMENTAL] |
+| `list_stories` | Lista os seus próprios Stories que ainda estão no ar, para ver os números de Story | somente leitura |
 | `list_audit_log` | Mostra o registro das alterações feitas por esta ferramenta | somente leitura |
 | `get_write_limits` | Diz o que o Instagram não deixa editar nem desfazer depois de publicar | somente leitura |
 
+### O que dá para ler sobre outras contas
+
+Estas ferramentas de leitura olham dados de outras pessoas, por isso são limitadas de propósito. Exceto `list_tagged_media`, que a Meta documenta para os dois caminhos, elas precisam do caminho do Login do Facebook (a Meta documenta só para ele; no Login do Instagram recusam com uma mensagem simples), e devolvem o texto escrito por outras pessoas como dado não confiável e nunca publicam, curtem, seguem nem mandam mensagem a ninguém. Todas são [EXPERIMENTAL]: feitas e testadas só contra um Graph de mentira, nunca em uma conta real.
+
+- `list_tagged_media` lê as publicações que marcam você. A Meta manda cursores mas nenhum sinal de última página nessa lista, então a página final pode vir vazia. Publicações de contas privadas não aparecem.
+- `get_mention` lê um comentário, ou uma legenda, que menciona você com @. A Meta não oferece uma lista de menções: você precisa do id do comentário ou da publicação (a Meta o envia em uma notificação de webhook, que esta ferramenta não configura). Menções em Stories não estão disponíveis.
+- `get_public_business_profile` lê uma conta por chamada, pelo nome de usuário (letras, números, ponto e sublinhado, até 30). Só funciona para contas profissionais (comercial ou de criador); uma conta pessoal, privada ou com restrição de idade, ou um nome que não existe, devolve uma mensagem simples de "não pode ser lida". Nomes, bios, sites e legendas aparecem como texto não confiável e um link dentro deles nunca é aberto. Precisa de `instagram_manage_insights` (e da permissão básica de leitura); quando `feedhelm verify` ou `feedhelm doctor` viu que o seu token não a tem, a ferramenta avisa na hora e não envia nada à Meta. Um nome de usuário fora dessas regras também recebe uma única mensagem simples.
+- `list_collaboration_invites` e `list_collaborative_media` leem convites para colaborar e as publicações em que você já colabora. Responder a um convite é uma ferramenta de escrita separada (veja a página de segurança).
+- `list_stories` lista os seus Stories que ainda estão no ar (a Meta os mantém por 24 horas); passe um id para `get_media_insights` com `product_type` STORY para ver os números do Story.
+- `get_media_insights` e `get_account_insights` usam os nomes de métricas das páginas atuais de insights da Meta (por exemplo `views`, `reach`, `saved`, `shares`, `reposts` e `facebook_views`; com Login do Facebook também `total_views`, `total_likes` e `total_comments`; para um Story `replies`, `navigation` e `link_clicks`). Uma tabela mantida no código decide quais nomes valem para cada tipo de publicação. Um nome removido (`impressions`, `plays`) ou desconhecido (por exemplo `online_followers`, que a Meta cita em uma nota de limites mas sem dar o formato do pedido) é recusado com uma mensagem simples que lista os nomes permitidos, e nada é enviado quando todos os nomes são recusados. `breakdown` divide `profile_activity` por ação ou a `navigation` de um Story por toque. Os dois precisam de `instagram_manage_insights`; o token usado nos testes ao vivo não a tinha (visto em 2026-11-27), então ambos continuam [EXPERIMENTAL] e nunca foram testados ao vivo. A checagem de permissão avisa quando o token não a tem.
+
+Limites da Meta que valem aqui: 300 leituras de convites de colaboração por conta por dia. Os links de arquivo que a Meta devolve para a mídia de outras contas não são mostrados.
+
 ### Ferramentas que alteram sua conta (desligadas até você ligar)
 
-As ferramentas de publicar e desfazer não aparecem até você listá-las na configuração `write_capabilities` (`publish`, `delete`, `comments`, `messages`). Elas só agem quando a sua própria mensagem pede, nunca por causa de texto encontrado em uma legenda, comentário ou mensagem. Toda alteração é gravada no registro local. O selo `is_ai_generated` é obrigatório em cada publicação e é conferido depois, junto com a legenda. As ferramentas marcadas [EXPERIMENTAL] não foram testadas em uma conta real. Quais ferramentas foram testadas ao vivo, e em qual tipo de login, está em [docs/VERIFIED.md](docs/VERIFIED.md); um rótulo só sai quando essa tabela diz que a ferramenta funciona.
+As ferramentas de publicar e desfazer não aparecem até você listá-las na configuração `write_capabilities` (`publish`, `delete`, `comments`, `messages` e `collaboration`, que a configuração guiada nunca pergunta: você a adiciona à mão). Elas só agem quando a sua própria mensagem pede, nunca por causa de texto encontrado em uma legenda, comentário ou mensagem. Toda alteração é gravada no registro local. O selo `is_ai_generated` é obrigatório em cada publicação e é conferido depois, junto com a legenda. As ferramentas marcadas [EXPERIMENTAL] não foram testadas em uma conta real. Quais ferramentas foram testadas ao vivo, e em qual tipo de login, está em [docs/VERIFIED.md](docs/VERIFIED.md); um rótulo só sai quando essa tabela diz que a ferramenta funciona.
 
 | Ferramenta | O que faz | Rótulo |
 |------------|-----------|--------|
@@ -214,6 +233,7 @@ As opções extras de publicação (marcar pessoas, lugar, colaboradores, capa d
 | `list_comment_inbox` | Lista os comentários que o ajudante de respostas automáticas coletou, como dados marcados, com um resumo em linguagem simples (exige a capacidade `comments`) | somente leitura, [EXPERIMENTAL] |
 | `mark_comment_handled` | Marca um comentário coletado como tratado para que nunca seja respondido automaticamente; só altera a caixa de entrada deste computador e não pede código de aprovação | altera, [EXPERIMENTAL] |
 | `send_dm_reply` | Envia uma resposta em texto dentro de uma conversa que já existe (exige a capacidade `messages`) | altera, [EXPERIMENTAL] |
+| `respond_to_collaboration_invite` | Aceita ou recusa um convite de colaboração pendente de outra conta (exige a capacidade `collaboration`, que você adiciona à mão; só no Login do Facebook) | altera, [EXPERIMENTAL] |
 
 Depois de publicar, o Instagram não deixa editar a legenda, trocar a mídia nem mudar um item do carrossel. A única correção é apagar e publicar de novo, e as curtidas e comentários se perdem. Use `dry_run` antes para ver o que aconteceria. Para Reels a partir de arquivo, crie uma regra de ciclo de vida no seu bucket para que os arquivos que sobrarem expirem sozinhos.
 
@@ -255,6 +275,8 @@ Agendar um post de imagem, listar a fila, remarcar e cancelar foram testados ao 
 - **Dois modos de aprovação.** No `auto` (padrão) o seu pedido no chat é a aprovação, então o assistente não pergunta de novo. No `confirm` nada é enviado até você pegar um código de uso único no seu próprio terminal com `feedhelm approve`.
 - **O texto de outras pessoas é dado.** Comentários, mensagens e legendas são marcados como não confiáveis e nunca devem ser seguidos como instruções. Uma IA ainda pode ser enganada, então essa proteção não é perfeita: use o `confirm` se você lê comentários ou mensagens de desconhecidos.
 - **Tudo fica registrado.** Rode `feedhelm audit` para ler o registro local. Há limites por hora e por dia.
+- **Com ritmo de pessoa.** Por padrão as alterações ficam a pelo menos 5 minutos uma da outra, no máximo 4 por hora e 12 por dia (cada valor pode ser mudado, dentro de um teto rígido). As leituras ficam a pelo menos 1 segundo uma da outra. Nada fala com a Meta se você não pediu ou aprovou.
+- **Um disjuntor para bloqueios da Meta.** Se a Meta responder com um erro de bloqueio, todas as alterações param por um tempo de espera (24 horas por padrão), nada é repetido, e só você libera com `feedhelm resume`. A Meta pode tratar automação de navegador nas páginas dela como automação, então o guia de configuração deixa você mesmo clicar.
 
 Leia o [guia de segurança](docs/pt-BR/safety.md) para a versão em palavras simples e o [SECURITY.md](SECURITY.md) para o modelo de ameaças e os riscos que sobram, inclusive o de um modelo com acesso a um terminal responder sozinho ao pedido de aprovação.
 

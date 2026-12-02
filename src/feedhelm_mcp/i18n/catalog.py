@@ -12,7 +12,7 @@ from typing import Final, Literal
 type Lang = Literal["en", "pt-BR"]
 
 KEY_PATTERN: Final = re.compile(
-    r"^(fix|common|verify|doctor|creds|tool|setup|write|audit|approve|limits|publish|engage|verified|sched|autoreply)\.[a-z0-9_.]+$"
+    r"^(fix|common|verify|doctor|creds|tool|setup|write|audit|approve|limits|publish|engage|verified|sched|autoreply|halt)\.[a-z0-9_.]+$"
 )
 
 _LOCK_URL = "developers.facebook.com/r/user/error"
@@ -215,11 +215,84 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "en": "Too many changes in a very short time.",
         "pt-BR": "Alterações demais em um intervalo muito curto.",
     },
+    "write.cap_reason_interval": {
+        "en": "Changes are spaced out on purpose, a few minutes apart, like a person would do them.",
+        "pt-BR": "As alterações são espaçadas de propósito, com alguns minutos entre elas, como uma "
+        "pessoa faria.",
+    },
     "write.blocked_rate_limit": {
         "en": "Instagram asked for a pause, so changes are paused. Nothing was changed. Try again in "
         "about {minutes} minute(s).",
         "pt-BR": "O Instagram pediu uma pausa, então as alterações estão em pausa. Nada foi alterado. "
         "Tente de novo em cerca de {minutes} minuto(s).",
+    },
+    "write.blocked_meta_halt": {
+        "en": "Meta signalled that this account may be restricted, so every change is stopped on purpose. "
+        "Nothing was changed. About {hours} hour(s) of cooling-off remain. Reading still works, but the "
+        "account may be restricted. Meanwhile, open Account Status in the Instagram app; when the wait is "
+        "over, run feedhelm resume in your own terminal.",
+        "pt-BR": "A Meta sinalizou que esta conta pode estar com restrição, então todas as alterações estão "
+        "paradas de propósito. Nada foi alterado. Faltam cerca de {hours} hora(s) de espera. Ler continua "
+        "funcionando, mas a conta pode estar restrita. Enquanto isso, abra o Status da conta no app do "
+        "Instagram; passada a espera, rode feedhelm resume no seu próprio terminal.",
+    },
+    "write.blocked_meta_halt_over": {
+        "en": "Changes are still stopped because Meta signalled that this account may be restricted. The "
+        "cooling-off time is over: check Account Status in the Instagram app, then run feedhelm resume in "
+        "your own terminal. Nothing was changed.",
+        "pt-BR": "As alterações continuam paradas porque a Meta sinalizou que esta conta pode estar com "
+        "restrição. A espera acabou: confira o Status da conta no app do Instagram e rode feedhelm resume "
+        "no seu próprio terminal. Nada foi alterado.",
+    },
+    "halt.status_cooling": {
+        "en": "Changes are stopped on purpose: Meta signalled that the account may be restricted. About "
+        "{hours} hour(s) of cooling-off remain. Reading still works, but the account may be restricted. "
+        "Check Account Status in the Instagram app, then run feedhelm resume in your own terminal.",
+        "pt-BR": "As alterações estão paradas de propósito: a Meta sinalizou que a conta pode estar com "
+        "restrição. Faltam cerca de {hours} hora(s) de espera. Ler continua funcionando, mas a conta pode "
+        "estar restrita. Confira o Status da conta no app do Instagram e rode feedhelm resume no seu "
+        "próprio terminal.",
+    },
+    "halt.status_over": {
+        "en": "Changes stay stopped until you run feedhelm resume: Meta signalled that the account may be "
+        "restricted. The cooling-off time is over. Check Account Status in the Instagram app first.",
+        "pt-BR": "As alterações continuam paradas até você rodar feedhelm resume: a Meta sinalizou que a "
+        "conta pode estar com restrição. A espera acabou. Confira antes o Status da conta no app do "
+        "Instagram.",
+    },
+    "halt.resume_note": {
+        "en": "Every change is stopped because Meta signalled that this account may be restricted. Before "
+        "you resume, open Account Status in the Instagram app and read it.",
+        "pt-BR": "Todas as alterações estão paradas porque a Meta sinalizou que esta conta pode estar com "
+        "restrição. Antes de retomar, abra o Status da conta no app do Instagram e leia.",
+    },
+    "halt.resume_cooling": {
+        "en": "The cooling-off time is not over: about {hours} hour(s) remain. Waiting is the safest "
+        "choice. Nothing was changed. If you are sure, run feedhelm resume --early.",
+        "pt-BR": "A espera ainda não acabou: faltam cerca de {hours} hora(s). Esperar é o mais seguro. "
+        "Nada foi alterado. Se tiver certeza, rode feedhelm resume --early.",
+    },
+    "halt.resume_done": {
+        "en": "Changes are allowed again, still spaced a few minutes apart. Go slowly, one thing at a "
+        "time, and do not use browser automation on Meta pages.",
+        "pt-BR": "As alterações voltaram a ser permitidas, ainda espaçadas por alguns minutos. Vá devagar, "
+        "uma coisa de cada vez, e não use automação de navegador nas páginas da Meta.",
+    },
+    "doctor.meta_halt.pass": {
+        "en": "Changes are not paused: Meta has not signalled a restriction to this tool.",
+        "pt-BR": "As alterações não estão pausadas: a Meta não sinalizou restrição a esta ferramenta.",
+    },
+    "doctor.meta_halt.halted": {
+        "en": "Changes are paused: Meta signalled that the account may be restricted. Reading still works.",
+        "pt-BR": "As alterações estão pausadas: a Meta sinalizou que a conta pode estar com restrição. "
+        "Ler continua funcionando.",
+    },
+    "doctor.fix.meta_halt": {
+        "en": "Open Account Status in the Instagram app. Wait out the cooling-off time, then run: "
+        "feedhelm resume. Do not create a second app, portfolio or ad account to get around a restriction.",
+        "pt-BR": "Abra o Status da conta no app do Instagram. Espere o tempo de espera passar e rode: "
+        "feedhelm resume. Não crie um segundo app, portfólio ou conta de anúncios para contornar uma "
+        "restrição.",
     },
     "write.blocked_account_lock": {
         "en": "Instagram has temporarily locked this account's access, so changes are stopped until you "
@@ -241,6 +314,12 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
     "doctor.write_permissions.unknown": {
         "en": "Write permissions not checked (the token could not be inspected).",
         "pt-BR": "Permissões de escrita não conferidas (não foi possível inspecionar o token).",
+    },
+    "doctor.write_permissions.off_missing": {
+        "en": "No write feature is on. If you turn some on later, the token lacks: {missing_write}. "
+        "Meta will refuse those calls until the token has them.",
+        "pt-BR": "Nenhum recurso de escrita está ligado. Se você ligar algum depois, o token não tem: "
+        "{missing_write}. A Meta vai recusar essas chamadas até o token ter essas permissões.",
     },
     "doctor.write_permissions.not_used": {
         "en": "No write feature is on, so no write permission is needed.",
@@ -794,6 +873,42 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "pt-BR": "NÃO funciona com o token atual. Uma chamada real foi recusada pela Meta (não localmente): "
         "o token não tem instagram_manage_contents. O post continuou. Situação: não verificado, bloqueado "
         "por permissão do token. Apague pelo app do Instagram.",
+    },
+    "verified.note_live_list_stories": {
+        "en": "Listed the one live Story once on this login path: it came back as a picture with its link "
+        "and time, and caption and counts were empty, as expected for Stories. Only this one call was "
+        "tried. Not tried: Instagram Login, a Story video, several Stories at once.",
+        "pt-BR": "Listou o único Story no ar uma vez neste tipo de login: veio como uma imagem com o link "
+        "e a hora, e a legenda e os números vieram vazios, como esperado para Stories. Só esta "
+        "chamada foi testada. Não testado: Login do Instagram, vídeo de Story, vários Stories ao "
+        "mesmo tempo.",
+    },
+    "verified.note_tried_list_tagged_media": {
+        "en": "EXPERIMENTAL. Tried once on 2026-12-02 on Facebook Login: Meta accepted the call and "
+        "answered with an empty list and no next page, because nobody had tagged the account. "
+        "Inconclusive: the real shape of a filled answer is not confirmed yet.",
+        "pt-BR": "EXPERIMENTAL. Testada uma vez em 2026-12-02 no Login do Facebook: a Meta aceitou a "
+        "chamada e respondeu com lista vazia e sem próxima página, porque ninguém tinha marcado a "
+        "conta. Inconclusivo: ainda não se confirmou o formato real de uma resposta com itens.",
+    },
+    "verified.note_tried_list_collaboration_invites": {
+        "en": "EXPERIMENTAL. Tried once on 2026-12-02 on Facebook Login: Meta accepted the call and "
+        "answered with an empty list, because no invitation was pending. Inconclusive: the real shape "
+        "of a filled answer is not confirmed yet.",
+        "pt-BR": "EXPERIMENTAL. Testada uma vez em 2026-12-02 no Login do Facebook: a Meta aceitou a "
+        "chamada e respondeu com lista vazia, porque nenhum convite estava pendente. Inconclusivo: "
+        "ainda não se confirmou o formato real de uma resposta com itens.",
+    },
+    "verified.note_live_get_public_business_profile": {
+        "en": "NOT working with the current token. One real call was refused by Meta (not locally, code "
+        "10): the token lacks instagram_manage_insights, which reading another business account needs. "
+        "The tool gave a plain message and did not retry. A username with a semicolon was stopped "
+        "before any call to Meta. Status: unverified, blocked by token permission.",
+        "pt-BR": "NÃO funciona com o token atual. Uma chamada real foi recusada pela Meta (não "
+        "localmente, código 10): o token não tem instagram_manage_insights, necessária para ler outra "
+        "conta comercial. A ferramenta deu uma mensagem simples e não tentou de novo. Um nome de "
+        "usuário com ponto e vírgula foi barrado antes de qualquer chamada à Meta. Situação: não "
+        "verificado, bloqueado por permissão do token.",
     },
     "verified.note_not_tested": {
         "en": "Not tried on a real account yet.",
@@ -2198,7 +2313,10 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
         "Algumas ferramentas de leitura ainda não vão funcionar. Faltando: {missing_read}",
     },
     "doctor.permissions.area.comments": {"en": "comments", "pt-BR": "comentários"},
-    "doctor.permissions.area.insights": {"en": "insights", "pt-BR": "métricas"},
+    "doctor.permissions.area.insights": {
+        "en": "insights and reading other business accounts",
+        "pt-BR": "métricas e leitura de outras contas comerciais",
+    },
     "doctor.permissions.area.publishing": {
         "en": "publishing limit and container status",
         "pt-BR": "limite de publicação e status do contêiner",
@@ -3946,6 +4064,106 @@ MESSAGES: Final[dict[str, dict[Lang, str]]] = {
     "verified.feature.heading": {
         "en": "Automatic comment replies",
         "pt-BR": "Respostas automáticas aos comentários",
+    },
+    "tool.discovery.facebook_login_only": {
+        "en": "This needs the Facebook Login route. Meta documents it only for Facebook Login, not "
+        "for Instagram Login, so it is not offered on your connection.",
+        "pt-BR": "Isso precisa da conexão por Login do Facebook. A Meta documenta só para o Login do "
+        "Facebook, não para o Login do Instagram, então não está disponível na sua conexão.",
+    },
+    "tool.discovery.profile_unavailable": {
+        "en": "That account cannot be read. It may not exist, may not be a professional (business "
+        "or creator) account, or may be age-restricted. Check the username and try again.",
+        "pt-BR": "Essa conta não pode ser lida. Ela pode não existir, não ser uma conta profissional "
+        "(comercial ou de criador) ou ter restrição de idade. Confira o nome de usuário e "
+        "tente de novo.",
+    },
+    "tool.collaboration.invite_not_found": {
+        "en": "That invitation is not among your pending collaboration invitations (the first 25 "
+        "are checked). Run list_collaboration_invites and use the media_id it shows.",
+        "pt-BR": "Esse convite não está entre os seus convites de colaboração pendentes (os 25 "
+        "primeiros são conferidos). Rode list_collaboration_invites e use o media_id que ele "
+        "mostra.",
+    },
+    "tool.insights.allowed_media": {
+        "en": "Numbers you can ask for on a {product_type} post: {metrics}. Anything else is refused.",
+        "pt-BR": "Números que dá para pedir em uma publicação do tipo {product_type}: {metrics}. "
+        "Qualquer outro é recusado.",
+    },
+    "tool.insights.allowed_account": {
+        "en": "Account numbers you can ask for: {metrics}. Age, city, country and gender use the "
+        "demographics option instead. Anything else is refused.",
+        "pt-BR": "Números da conta que dá para pedir: {metrics}. Idade, cidade, país e gênero usam a "
+        "opção demographics. Qualquer outro é recusado.",
+    },
+    "tool.shape.username": {
+        "en": "The value for {param} is not a valid Instagram username. Use only letters, numbers, "
+        "dots and underscores, up to 30 characters, without the @ sign. Nothing was sent to Instagram.",
+        "pt-BR": "O valor de {param} não é um nome de usuário válido do Instagram. Use só letras, "
+        "números, pontos e sublinhados, até 30 caracteres, sem o @. Nada foi enviado ao Instagram.",
+    },
+    "tool.shape.id": {
+        "en": "The value for {param} is not a valid id. Use numbers only, up to 32 digits, exactly as "
+        "another tool showed it. Nothing was sent to Instagram.",
+        "pt-BR": "O valor de {param} não é um id válido. Use só números, até 32 dígitos, do jeito que "
+        "outra ferramenta mostrou. Nada foi enviado ao Instagram.",
+    },
+    "tool.shape.cursor": {
+        "en": "The value for {param} is not a page code. Use the next_cursor from the previous page "
+        "exactly as shown (letters, numbers, dashes, underscores and equals signs, up to 2048 "
+        "characters). Nothing was sent to Instagram.",
+        "pt-BR": "O valor de {param} não é um código de página. Use o next_cursor da página anterior "
+        "do jeito que veio (letras, números, hifens, sublinhados e sinais de igual, até 2048 "
+        "caracteres). Nada foi enviado ao Instagram.",
+    },
+    "tool.shape.confirm_token": {
+        "en": "The value for {param} is not an approval code. Use the one-time code from the approval "
+        "command exactly as shown (letters, numbers, dashes and underscores, up to 64 characters). "
+        "Nothing was changed.",
+        "pt-BR": "O valor de {param} não é um código de aprovação. Use o código de uso único do comando "
+        "de aprovação do jeito que ele apareceu (letras, números, hifens e sublinhados, até 64 "
+        "caracteres). Nada foi alterado.",
+    },
+    "tool.shape.idem_key": {
+        "en": "The value for {param} is not a valid request code. Use 8 to 64 letters, numbers, dashes "
+        "or underscores. Nothing was changed.",
+        "pt-BR": "O valor de {param} não é um código de pedido válido. Use de 8 a 64 letras, números, "
+        "hifens ou sublinhados. Nada foi alterado.",
+    },
+    "tool.shape.conversation_id": {
+        "en": "The value for {param} is not a conversation id. Use the id list_conversations showed "
+        "(letters, numbers, dashes and underscores, up to 256 characters). Nothing was sent.",
+        "pt-BR": "O valor de {param} não é um id de conversa. Use o id que list_conversations mostrou "
+        "(letras, números, hifens e sublinhados, até 256 caracteres). Nada foi enviado.",
+    },
+    "tool.shape.schedule_id": {
+        "en": "The value for {param} is not a schedule id. Use the id schedule_post or list_scheduled "
+        "showed (32 characters: digits and the letters a to f). Nothing was changed.",
+        "pt-BR": "O valor de {param} não é um id de agendamento. Use o id que schedule_post ou "
+        "list_scheduled mostrou (32 caracteres: dígitos e as letras de a a f). Nada foi alterado.",
+    },
+    "tool.shape.metric": {
+        "en": "A name in {param} is not a metric name. Metric names use lowercase letters and "
+        "underscores only, up to 64 characters; ask for the list of allowed numbers to see them. "
+        "Nothing was sent to Instagram.",
+        "pt-BR": "Um nome em {param} não é um nome de métrica. Nomes de métrica usam só letras "
+        "minúsculas e sublinhados, até 64 caracteres; peça a lista de números permitidos para ver "
+        "quais são. Nada foi enviado ao Instagram.",
+    },
+    "tool.shape.job_id": {
+        "en": "The value for {param} is not a publish job id. Use the job id an earlier publish "
+        "showed (32 characters: digits and the letters a to f). Nothing was changed.",
+        "pt-BR": "O valor de {param} não é um id de tarefa de publicação. Use o id que uma "
+        "publicação anterior mostrou (32 caracteres: dígitos e as letras de a a f). Nada foi "
+        "alterado.",
+    },
+    "tool.perm.missing": {
+        "en": "Your token does not have the Meta permission {permission}, which this needs, so nothing "
+        "was sent to Instagram. Run feedhelm doctor to see what is missing, then create a new token "
+        "that includes it.",
+        "pt-BR": "O seu token não tem a permissão {permission} da Meta, necessária para isto, então "
+        "nada foi enviado ao Instagram. Rode feedhelm doctor para ver o que falta e crie um novo "
+        "token que a inclua.",
     },
 }
 

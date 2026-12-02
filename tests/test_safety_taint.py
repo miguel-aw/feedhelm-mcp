@@ -23,6 +23,7 @@ from feedhelm_mcp.tools.registry import build_read_specs
 from feedhelm_mcp.tools.runtime import ReadRuntime
 from tests.fakes.clock import FakeWallClock
 from tests.fakes.graph_fixtures import comment_payload, comments_page_payload
+from tests.fakes.relaxed import RELAXED
 from tests.mcp_harness import call_tool, list_tools
 
 WINDOW = 120
@@ -111,7 +112,7 @@ def _guard(tmp_path: Path, safety: SafetyContext, clock: FakeWallClock) -> tuple
         async def post(self, *s: str, data: Any = None, account_key: str = "default") -> str:
             return "p"
 
-    settings = Settings(write_capabilities=["comments"])  # type: ignore[list-item]
+    settings = Settings(write_capabilities=["comments"], **RELAXED)  # type: ignore[list-item]
     rd = safety.redactor
     db = open_db(tmp_path / "state" / "safety.db")
     audit = AuditLog(

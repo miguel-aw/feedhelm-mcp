@@ -39,7 +39,7 @@ def jitter(cid: str, base: int) -> float:
 
 
 def test_policy_comes_from_settings() -> None:
-    assert (RULES.cap_hour, RULES.cap_day, RULES.min_interval_seconds) == (3, 15, 600)
+    assert (RULES.cap_hour, RULES.cap_day, RULES.min_interval_seconds) == (2, 8, 600)
     assert (AI.cap_hour, AI.cap_day, AI.min_interval_seconds, AI.tier) == (1, 5, 1800, "ai")
 
 
@@ -72,14 +72,14 @@ def test_jitter_is_deterministic_per_comment_id() -> None:
 
 
 def test_hour_cap() -> None:
-    intents = [intent(3500), intent(2500), intent(1500)]
+    intents = [intent(3500), intent(2500)]
     result = pick_next([row("1")], intents, NOW, RULES)
     assert isinstance(result, Wait) and result.reason is WaitReason.CAP_HOUR
     assert result.seconds == 100
 
 
 def test_day_cap() -> None:
-    intents = [intent(4000 + i * 4000) for i in range(15)]
+    intents = [intent(4000 + i * 4000) for i in range(8)]
     assert all(i.at > NOW - 86400 for i in intents)
     result = pick_next([row("1")], intents, NOW, RULES)
     assert isinstance(result, Wait) and result.reason is WaitReason.CAP_DAY

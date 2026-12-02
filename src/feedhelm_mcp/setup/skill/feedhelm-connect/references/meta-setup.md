@@ -43,9 +43,9 @@ Gate: WAIT while the person completes the verification and accepts the terms the
 
 ## Step 4: Business portfolio
 
-Unified login needs a Business portfolio. It is free and can stay unverified ("verify later"). Ask the person for the `<portfolio_name>` and the contact details; never invent them. Create it once, screenshot, pause.
+Unified login needs a Business portfolio. It is free and can stay unverified ("verify later"). Business Settings is a screen you NEVER operate (see the automated browsing section in `SKILL.md`): the person creates the portfolio themselves, once, using the `<portfolio_name>` and contact details they choose. You only describe where to click and read the result back. Pause afterwards.
 
-Gate: explicit yes for the creation, then pause before the next step.
+Gate: the person says the portfolio was created; then pause before the next step.
 
 ## Step 5: Create the Meta app
 
@@ -64,6 +64,7 @@ Permissions to ask for, mapped to what `feedhelm doctor` reports:
 The person generates the token themselves (Step 8). You only prepare the configuration, one change at a time, with their yes.
 
 Lessons from a live session on 2026-11-21 (seen once; screens change, so trust the screen):
+- System users, adding an app to a portfolio and every other Business Settings screen are done by the person, never by you; you only describe the clicks.
 - To create a System User, the app MUST belong to the same Business portfolio. Otherwise the Add button is disabled with a tooltip that says an app must be part of this portfolio. Adding an app to a portfolio is hard to reverse, so ask the person first and wait for an explicit yes.
 - The "Generate token" button yields a FIXED permission set (observed 2026-11-27: no `instagram_manage_insights`, no `instagram_manage_contents`); regenerating does not add permissions added later, and Meta refuses media delete without `instagram_manage_contents` (Graph code 10). How to choose permissions is UNVERIFIED (a System User token in the portfolio that OWNS the app; adding an app to a portfolio is hard to reverse, so ask the person first). Deleting in the Instagram app is the manual fallback.
 - The "Generate token" button on the app's Instagram setup page did NOT put a newly added permission (`instagram_manage_insights`) into the new token, even after 4 regenerations. To choose the permissions, a System User in the portfolio that owns the app may work (UNVERIFIED, not tried).
